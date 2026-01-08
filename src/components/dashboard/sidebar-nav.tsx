@@ -25,10 +25,10 @@ import {
   SidebarGroupLabel,
 } from '@/components/ui/sidebar';
 import { Icons } from '@/components/icons';
-import type { User } from '@/lib/types';
+import type { User, UserRole } from '@/lib/types';
 import { cn } from '@/lib/utils';
 
-const navItems = {
+const navItems: Record<UserRole, { href: string; icon: React.ElementType; label: string }[]> = {
   Admin: [
     { href: '/admin/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
     { href: '#', icon: Users, label: 'Staff Management' },
