@@ -26,10 +26,9 @@ export function DashboardHeader({ user }: { user: User }) {
   return (
     <header className="sticky top-0 z-10 flex h-14 items-center gap-4 border-b bg-card/80 px-4 backdrop-blur-sm sm:px-6">
       <div className="md:hidden">
-        <SidebarTrigger asChild>
-          <Button variant="outline" size="icon" />
-        </SidebarTrigger>
+        <SidebarTrigger />
       </div>
+
 
       <div className="flex-1">
         {/* Can add breadcrumbs or page title here */}

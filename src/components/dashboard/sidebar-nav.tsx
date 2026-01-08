@@ -74,7 +74,7 @@ export function SidebarNav({ user }: { user: User }) {
             <SidebarGroupLabel>Navigation</SidebarGroupLabel>
             {roleNavItems.map((item) => (
               <SidebarMenuItem key={item.label}>
-                <Link href={item.href} legacyBehavior passHref>
+                <Link href={item.href}>
                   <SidebarMenuButton
                     isActive={pathname === item.href}
                     tooltip={item.label}
@@ -83,6 +83,8 @@ export function SidebarNav({ user }: { user: User }) {
                     <span>{item.label}</span>
                   </SidebarMenuButton>
                 </Link>
+
+
               </SidebarMenuItem>
             ))}
           </SidebarGroup>
@@ -93,12 +95,13 @@ export function SidebarNav({ user }: { user: User }) {
         <SidebarSeparator />
         <SidebarMenu>
           <SidebarMenuItem>
-            <Link href="/login" legacyBehavior passHref>
-              <SidebarMenuButton tooltip="Log Out">
-                <LogOut />
-                <span>Log Out</span>
-              </SidebarMenuButton>
-            </Link>
+          <Link href="/login">
+            <SidebarMenuButton tooltip="Log Out">
+              <LogOut />
+              <span>Log Out</span>
+            </SidebarMenuButton>
+          </Link>
+
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarFooter>

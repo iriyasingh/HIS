@@ -332,8 +332,10 @@ const SidebarInset = React.forwardRef<
 })
 SidebarInset.displayName = "SidebarInset"
 
+type NewType = React.ElementRef<typeof Input>
+
 const SidebarInput = React.forwardRef<
-  React.ElementRef<typeof Input>,
+  NewType,
   React.ComponentProps<typeof Input>
 >(({ className, ...props }, ref) => {
   return (
