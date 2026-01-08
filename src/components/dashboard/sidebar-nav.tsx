@@ -1,0 +1,107 @@
+'use client';
+
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import {
+  LayoutDashboard,
+  Users,
+  BedDouble,
+  Stethoscope,
+  FlaskConical,
+  FileText,
+  HeartPulse,
+  LogOut,
+} from 'lucide-react';
+
+import {
+  SidebarContent,
+  SidebarHeader,
+  SidebarFooter,
+  SidebarMenu,
+  SidebarMenuItem,
+  SidebarMenuButton,
+  SidebarSeparator,
+  SidebarGroup,
+  SidebarGroupLabel,
+} from '@/components/ui/sidebar';
+import { Icons } from '@/components/icons';
+import type { User } from '@/lib/types';
+import { cn } from '@/lib/utils';
+
+const navItems = {
+  Admin: [
+    { href: '/admin/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
+    { href: '#', icon: Users, label: 'Staff Management' },
+    { href: '#', icon: BedDouble, label: 'Bed Management' },
+  ],
+  Doctor: [
+    { href: '/doctor/dashboard', icon: LayoutDashboard, label: 'My Patients' },
+    { href: '#', icon: Users, label: 'All Patients' },
+    { href: '#', icon: BedDouble, label: 'Bed Occupancy' },
+  ],
+  Nurse: [
+    { href: '/nurse/dashboard', icon: LayoutDashboard, label: 'Nurse Station' },
+    { href: '#', icon: Users, label: 'All Patients' },
+  ],
+  Patient: [
+    { href: '/patient/dashboard', icon: LayoutDashboard, label: 'My Dashboard' },
+    { href: '#', icon: FileText, label: 'My Records' },
+  ],
+  Labs: [
+    { href: '/labs/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
+    { href: '#', icon: FlaskConical, label: 'Upload Report' },
+  ],
+};
+
+export function SidebarNav({ user }: { user: User }) {
+  const pathname = usePathname();
+  const roleNavItems = navItems[user.role] || [];
+
+  return (
+    <>
+      <SidebarHeader>
+        <Link href="/" className="flex items-center gap-2">
+          <Icons.logo className="h-7 w-7 text-primary" />
+          <span className="font-headline text-lg font-semibold text-primary">
+            MediTrack Pro
+          </span>
+        </Link>
+      </SidebarHeader>
+
+      <SidebarContent>
+        <SidebarMenu>
+          <SidebarGroup>
+            <SidebarGroupLabel>Navigation</SidebarGroupLabel>
+            {roleNavItems.map((item) => (
+              <SidebarMenuItem key={item.label}>
+                <Link href={item.href} legacyBehavior passHref>
+                  <SidebarMenuButton
+                    isActive={pathname === item.href}
+                    tooltip={item.label}
+                  >
+                    <item.icon />
+                    <span>{item.label}</span>
+                  </SidebarMenuButton>
+                </Link>
+              </SidebarMenuItem>
+            ))}
+          </SidebarGroup>
+        </SidebarMenu>
+      </SidebarContent>
+
+      <SidebarFooter>
+        <SidebarSeparator />
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <Link href="/login" legacyBehavior passHref>
+              <SidebarMenuButton tooltip="Log Out">
+                <LogOut />
+                <span>Log Out</span>
+              </SidebarMenuButton>
+            </Link>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarFooter>
+    </>
+  );
+}
