@@ -180,7 +180,7 @@ export function NurseStation({ patients }: { patients: Patient[] }) {
                   </TableCell>
                   <TableCell>
                     <span className={`font-semibold ${pendingMeds > 0 ? 'text-destructive' : 'text-primary'}`}>
-                      {pendingMds}
+                      {pendingMeds}
                     </span>
                   </TableCell>
                   <TableCell>
