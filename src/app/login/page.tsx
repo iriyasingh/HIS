@@ -13,25 +13,37 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
+import { Input } from '@/components/ui/input';
 import { Icons } from '@/components/icons';
-import type { UserRole } from '@/lib/types';
+import { users } from '@/lib/data';
+import { useToast } from '@/hooks/use-toast';
 
 export default function LoginPage() {
   const router = useRouter();
-  const [role, setRole] = React.useState<UserRole | ''>('');
+  const { toast } = useToast();
+  const [email, setEmail] = React.useState('');
+  const [password, setPassword] = React.useState('');
+  const [isLoading, setIsLoading] = React.useState(false);
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
-    if (role) {
-      router.push(`/${role.toLowerCase()}/dashboard`);
-    }
+    setIsLoading(true);
+
+    // Simulate network delay
+    setTimeout(() => {
+      const user = users.find(u => u.email === email);
+
+      if (user) {
+        router.push(`/${user.role.toLowerCase()}/dashboard`);
+      } else {
+        toast({
+          variant: 'destructive',
+          title: 'Login Failed',
+          description: 'Invalid email or password.',
+        });
+        setIsLoading(false);
+      }
+    }, 1000);
   };
 
   return (
@@ -50,32 +62,38 @@ export default function LoginPage() {
           <CardContent>
             <form onSubmit={handleLogin} className="space-y-6">
               <div className="space-y-2">
-                <Label htmlFor="role-select">Select Your Role</Label>
-                <Select
-                  onValueChange={(value) => setRole(value as UserRole)}
-                  value={role}
-                >
-                  <SelectTrigger id="role-select" className="w-full">
-                    <SelectValue placeholder="Select a role to sign in..." />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="Admin">Admin</SelectItem>
-                    <SelectItem value="Doctor">Doctor</SelectItem>
-                    <SelectItem value="Nurse">Nurse</SelectItem>
-                    <SelectItem value="Patient">Patient</SelectItem>
-                    <SelectItem value="Labs">Labs / Radiology</SelectItem>
-                  </SelectContent>
-                </Select>
+                <Label htmlFor="email">Email Address</Label>
+                <Input
+                  id="email"
+                  type="email"
+                  placeholder="e.g., e.reed@medtrack.pro"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                  disabled={isLoading}
+                />
               </div>
-              <Button type="submit" className="w-full" disabled={!role}>
-                Sign In
-                <ArrowRight className="ml-2 h-4 w-4" />
+               <div className="space-y-2">
+                <Label htmlFor="password">Password</Label>
+                <Input
+                  id="password"
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                  disabled={isLoading}
+                  placeholder="••••••••"
+                />
+              </div>
+              <Button type="submit" className="w-full" disabled={isLoading || !email || !password}>
+                {isLoading ? 'Signing In...' : 'Sign In'}
+                {!isLoading && <ArrowRight className="ml-2 h-4 w-4" />}
               </Button>
             </form>
           </CardContent>
         </Card>
         <p className="mt-4 text-center text-sm text-muted-foreground">
-          This is a prototype. No real authentication is implemented.
+          This is a prototype. Use any email from the mock data. Password can be anything.
         </p>
       </div>
     </main>
