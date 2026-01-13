@@ -10,7 +10,7 @@ export interface User {
 
 export interface Bed {
   id: string;
-  ward: 'ICU' | 'General' | 'Private';
+  ward: 'ICU' | 'General' | 'Private' | 'Maternity';
   floor: number;
   status: 'available' | 'occupied' | 'maintenance';
   patientId?: string;
@@ -35,6 +35,13 @@ export interface LabReport {
   fileUrl: string;
 }
 
+export interface ClinicalNote {
+  id: string;
+  authorId: string;
+  content: string;
+  createdAt: string;
+}
+
 export interface Patient {
   id: string;
   name: string;
@@ -49,6 +56,7 @@ export interface Patient {
   bedId?: string;
   medications: Medication[];
   labReports: LabReport[];
+  notes: ClinicalNote[];
   billingSummary: {
     total: number;
     paid: number;

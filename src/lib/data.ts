@@ -46,6 +46,10 @@ export const patients: Patient[] = [
       { id: 'med-10', name: 'Lisinopril', dosage: '10mg', frequency: 'Once daily', duration: 'Ongoing', status: 'pending' },
     ],
     labReports: [{ id: 'lab-1', patientId: 'patient-1', type: 'Blood Test', uploadedAt: '2024-07-15', fileUrl: '#' }],
+    notes: [
+      { id: 'note-1', authorId: 'user-1', content: 'Patient remains stable post-op. Vitals are within normal limits. Continue monitoring.', createdAt: '2024-07-16T10:00:00Z' },
+      { id: 'note-2', authorId: 'user-1', content: 'Discussed discharge plan with patient. Aiming for discharge in 2 days if progress continues.', createdAt: '2024-07-17T11:30:00Z' }
+    ],
     billingSummary: { total: 12500, paid: 10000, due: 2500 },
     insurance: { provider: 'MediCare Plus', policyNumber: 'PL98765' },
     avatarUrl: 'https://picsum.photos/seed/avatar4/100/100',
@@ -66,6 +70,7 @@ export const patients: Patient[] = [
       { id: 'med-4', name: 'Paracetamol', dosage: '500mg', frequency: 'As needed for fever', duration: 'As needed', status: 'pending' },
     ],
     labReports: [{ id: 'lab-2', patientId: 'patient-2', type: 'X-Ray', uploadedAt: '2024-07-18', fileUrl: '#' }],
+    notes: [],
     billingSummary: { total: 4500, paid: 4500, due: 0 },
     insurance: { provider: 'HealthGuard', policyNumber: 'HG12345' },
     avatarUrl: 'https://picsum.photos/seed/p_avatar2/100/100',
@@ -86,6 +91,7 @@ export const patients: Patient[] = [
       { id: 'med-5', name: 'Ibuprofen', dosage: '400mg', frequency: 'As needed for pain', duration: '5 days', status: 'given' },
     ],
     labReports: [{ id: 'lab-3', patientId: 'patient-3', type: 'CT Scan', uploadedAt: '2024-07-20', fileUrl: '#' }],
+    notes: [],
     billingSummary: { total: 8200, paid: 8200, due: 0 },
     insurance: { provider: 'State Farm', policyNumber: 'SF55443' },
     avatarUrl: 'https://picsum.photos/seed/p_avatar3/100/100',
@@ -106,6 +112,7 @@ export const patients: Patient[] = [
       { id: 'med-7', name: 'Albuterol', dosage: '2.5mg', frequency: 'Nebulizer, every 4-6 hours', duration: 'As needed', status: 'pending' },
     ],
     labReports: [],
+    notes: [],
     billingSummary: { total: 3200, paid: 1000, due: 2200 },
     insurance: { provider: 'UnitedHealth', policyNumber: 'UH99887' },
     avatarUrl: 'https://picsum.photos/seed/p_avatar4/100/100',
@@ -126,6 +133,7 @@ export const patients: Patient[] = [
       { id: 'med-9', name: 'Norepinephrine', dosage: '0.1 mcg/kg/min', frequency: 'Continuous IV', duration: 'Ongoing', status: 'given' },
     ],
     labReports: [{ id: 'lab-4', patientId: 'patient-5', type: 'Blood Test', uploadedAt: '2024-07-21', fileUrl: '#' }],
+    notes: [],
     billingSummary: { total: 25000, paid: 5000, due: 20000 },
     insurance: { provider: 'Aetna', policyNumber: 'AE45678' },
     avatarUrl: 'https://picsum.photos/seed/avatar9/100/100',
@@ -146,6 +154,7 @@ export const patients: Patient[] = [
       { id: 'med-12', name: 'Potassium Chloride', dosage: '20 mEq/L', frequency: 'in IV fluids', duration: 'Ongoing', status: 'pending' },
     ],
     labReports: [],
+    notes: [],
     billingSummary: { total: 2800, paid: 2800, due: 0 },
     insurance: { provider: 'Cigna', policyNumber: 'CG87654' },
     avatarUrl: 'https://picsum.photos/seed/p_avatar6/100/100',
@@ -166,6 +175,7 @@ export const patients: Patient[] = [
       { id: 'med-14', name: 'Ondansetron', dosage: '4mg', frequency: 'IV, as needed for nausea', duration: 'As needed', status: 'given' },
     ],
     labReports: [],
+    notes: [],
     billingSummary: { total: 1500, paid: 0, due: 1500 },
     insurance: { provider: 'Blue Cross', policyNumber: 'BC23456' },
     avatarUrl: 'https://picsum.photos/seed/p_avatar7/100/100',
@@ -183,6 +193,7 @@ export const patients: Patient[] = [
     bedId: 'bed-402',
     medications: [],
     labReports: [],
+    notes: [],
     billingSummary: { total: 6000, paid: 1000, due: 5000 },
     insurance: { provider: 'HealthGuard', policyNumber: 'HG78901' },
     avatarUrl: 'https://picsum.photos/seed/p_avatar8/100/100',
@@ -191,5 +202,6 @@ export const patients: Patient[] = [
 
 export const getMockUser = (role: UserRole) => users.find(u => u.role === role);
 export const getPatientById = (id: string) => patients.find(p => p.id === id);
-export const getDoctorById = (id: string) => users.find(u => u.id === id && u.role === 'Doctor');
+export const getDoctorById = (id: string) => users.find(u => u.id === id && (u.role === 'Doctor' || u.role === 'Admin'));
 export const getBedById = (id: string) => beds.find(b => b.id === id);
+export const getUserById = (id: string) => users.find(u => u.id === id);

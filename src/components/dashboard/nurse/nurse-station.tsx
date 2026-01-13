@@ -1,3 +1,4 @@
+import * as React from 'react';
 import {
   Table,
   TableBody,
@@ -9,10 +10,60 @@ import {
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
-import type { Patient } from "@/lib/types";
-import { getBedById } from '@/lib/data';
-import { MoreHorizontal } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import type { Patient, ClinicalNote } from "@/lib/types";
+import { getBedById, getUserById } from '@/lib/data';
+import { format } from 'date-fns';
+
+function NoteCard({ note }: { note: ClinicalNote }) {
+  const author = getUserById(note.authorId);
+  return (
+    <div className="flex items-start gap-4">
+      <Avatar className="h-9 w-9 border">
+        <AvatarImage src={author?.avatarUrl} alt={author?.name} data-ai-hint="person face"/>
+        <AvatarFallback>{author?.name.charAt(0)}</AvatarFallback>
+      </Avatar>
+      <div className="flex-1">
+        <div className="flex items-center justify-between">
+          <p className="font-semibold">{author?.name}</p>
+          <time className="text-xs text-muted-foreground">
+            {format(new Date(note.createdAt), "PPpp")}
+          </time>
+        </div>
+        <p className="text-sm text-muted-foreground">{note.content}</p>
+      </div>
+    </div>
+  );
+}
+
+
+function PatientChartDialog({ patient }: { patient: Patient }) {
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button variant="outline" size="sm">View Chart</Button>
+      </DialogTrigger>
+      <DialogContent className="max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>Chart: {patient.name}</DialogTitle>
+          <CardDescription>Patient ID: {patient.id} | Diagnosis: {patient.diagnosis}</CardDescription>
+        </DialogHeader>
+        <div className="mt-4 space-y-6 max-h-[60vh] overflow-y-auto pr-4">
+          <div className="space-y-4">
+            <h3 className="font-semibold">Doctor's Progress Notes</h3>
+            <div className="space-y-6">
+              {patient.notes.length > 0 ? (
+                patient.notes.map(note => <NoteCard key={note.id} note={note} />)
+              ) : (
+                <p className="text-center text-muted-foreground py-4">No progress notes available.</p>
+              )}
+            </div>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  )
+}
 
 export function NurseStation({ patients }: { patients: Patient[] }) {
   return (
@@ -58,7 +109,7 @@ export function NurseStation({ patients }: { patients: Patient[] }) {
                     </span>
                   </TableCell>
                   <TableCell>
-                    <Button variant="outline" size="sm">View Chart</Button>
+                    <PatientChartDialog patient={patient} />
                   </TableCell>
                 </TableRow>
               );

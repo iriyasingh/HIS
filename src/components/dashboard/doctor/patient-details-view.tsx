@@ -1,3 +1,4 @@
+import * as React from 'react';
 import {
   Card,
   CardContent,
@@ -22,14 +23,39 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import type { Patient } from '@/lib/types';
-import { getBedById, getDoctorById } from '@/lib/data';
-import { FileText, Stethoscope, Beaker, Pill, StickyNote } from 'lucide-react';
+import type { Patient, ClinicalNote } from '@/lib/types';
+import { getBedById, getDoctorById, getUserById } from '@/lib/data';
+import { FileText, Stethoscope, Beaker, Pill, MessageSquare } from 'lucide-react';
 import { GenerateDischargeSummary } from './generate-discharge-summary';
+import { Button } from '@/components/ui/button';
+import { format } from 'date-fns';
+
+function NoteCard({ note }: { note: ClinicalNote }) {
+  const author = getUserById(note.authorId);
+  return (
+    <div className="flex items-start gap-4">
+      <Avatar className="h-9 w-9 border">
+        <AvatarImage src={author?.avatarUrl} alt={author?.name} data-ai-hint="person face"/>
+        <AvatarFallback>{author?.name.charAt(0)}</AvatarFallback>
+      </Avatar>
+      <div className="flex-1">
+        <div className="flex items-center justify-between">
+          <p className="font-semibold">{author?.name}</p>
+          <time className="text-xs text-muted-foreground">
+            {format(new Date(note.createdAt), "PPpp")}
+          </time>
+        </div>
+        <p className="text-sm text-muted-foreground">{note.content}</p>
+      </div>
+    </div>
+  );
+}
+
 
 export function PatientDetailsView({ patient }: { patient: Patient }) {
   const doctor = getDoctorById(patient.assignedDoctorId);
   const bed = getBedById(patient.bedId || '');
+  const [note, setNote] = React.useState('');
 
   const infoItems = [
     { label: 'Age', value: patient.age },
@@ -38,6 +64,20 @@ export function PatientDetailsView({ patient }: { patient: Patient }) {
     { label: 'Doctor', value: doctor?.name || 'N/A' },
     { label: 'Bed', value: bed ? `${bed.ward} - ${bed.id.split('-')[1]}` : 'N/A' },
   ];
+
+  const handleAddNote = () => {
+    // This is a mock implementation. In a real app, this would call an API.
+    if (note.trim()) {
+      const newNote: ClinicalNote = {
+        id: `note-${Date.now()}`,
+        authorId: 'user-1', // Mocking the current doctor
+        content: note,
+        createdAt: new Date().toISOString(),
+      };
+      patient.notes.unshift(newNote);
+      setNote('');
+    }
+  };
 
   return (
     <div className="space-y-6">
@@ -63,8 +103,9 @@ export function PatientDetailsView({ patient }: { patient: Patient }) {
       </Card>
       
       <Tabs defaultValue="notes" className="w-full">
-        <TabsList className="grid w-full grid-cols-2 sm:grid-cols-4">
-          <TabsTrigger value="notes"><Stethoscope className="mr-2"/>Clinical Notes</TabsTrigger>
+        <TabsList className="grid w-full grid-cols-2 sm:grid-cols-5">
+          <TabsTrigger value="notes"><Stethoscope className="mr-2"/>Clinical Write-up</TabsTrigger>
+          <TabsTrigger value="progress"><MessageSquare className="mr-2"/>Progress Notes</TabsTrigger>
           <TabsTrigger value="meds"><Pill className="mr-2"/>Medications</TabsTrigger>
           <TabsTrigger value="labs"><Beaker className="mr-2"/>Lab Reports</TabsTrigger>
           <TabsTrigger value="summary"><FileText className="mr-2"/>Discharge</TabsTrigger>
@@ -77,6 +118,31 @@ export function PatientDetailsView({ patient }: { patient: Patient }) {
             <CardContent className="space-y-4">
               <Textarea defaultValue={patient.clinicalWriteUp} rows={8} />
               <Textarea defaultValue={patient.treatmentPlan} rows={4} placeholder="Treatment Plan..."/>
+            </CardContent>
+          </Card>
+        </TabsContent>
+        <TabsContent value="progress">
+          <Card>
+            <CardHeader>
+              <CardTitle>Progress Notes</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <div className="space-y-4">
+                <Textarea 
+                  placeholder="Write a new progress note..." 
+                  value={note}
+                  onChange={(e) => setNote(e.target.value)}
+                  rows={4}
+                />
+                <Button onClick={handleAddNote} disabled={!note.trim()}>Add Note</Button>
+              </div>
+              <div className="space-y-6">
+                {patient.notes.length > 0 ? (
+                  patient.notes.map(note => <NoteCard key={note.id} note={note} />)
+                ) : (
+                  <p className="text-center text-muted-foreground py-4">No progress notes yet.</p>
+                )}
+              </div>
             </CardContent>
           </Card>
         </TabsContent>
