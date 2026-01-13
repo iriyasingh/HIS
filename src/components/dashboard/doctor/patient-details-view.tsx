@@ -57,7 +57,8 @@ function NoteCard({ note }: { note: ClinicalNote }) {
 }
 
 
-export function PatientDetailsView({ patient }: { patient: Patient }) {
+export function PatientDetailsView({ patient: initialPatient }: { patient: Patient }) {
+  const [patient, setPatient] = React.useState<Patient>(initialPatient);
   const doctor = getDoctorById(patient.assignedDoctorId);
   const bed = getBedById(patient.bedId || '');
   const [note, setNote] = React.useState('');
@@ -77,7 +78,6 @@ export function PatientDetailsView({ patient }: { patient: Patient }) {
   ];
 
   const handleAddNote = () => {
-    // This is a mock implementation. In a real app, this would call an API.
     if (note.trim()) {
       const newNote: ClinicalNote = {
         id: `note-${Date.now()}`,
@@ -85,7 +85,10 @@ export function PatientDetailsView({ patient }: { patient: Patient }) {
         content: note,
         createdAt: new Date().toISOString(),
       };
-      patient.notes.unshift(newNote);
+      setPatient(prev => ({
+        ...prev,
+        notes: [newNote, ...prev.notes],
+      }));
       addNotification({
         message: `New note added for ${patient.name}`,
         patientId: patient.id,
@@ -105,7 +108,10 @@ export function PatientDetailsView({ patient }: { patient: Patient }) {
         duration: 'Ongoing', // Default value
         status: 'pending',
       };
-      patient.medications.push(newMedication);
+      setPatient(prev => ({
+          ...prev,
+          medications: [...prev.medications, newMedication]
+      }));
       addNotification({
         message: `New medication '${medName}' added for ${patient.name}`,
         patientId: patient.id,
