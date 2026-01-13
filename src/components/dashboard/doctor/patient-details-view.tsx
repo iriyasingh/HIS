@@ -27,13 +27,14 @@ import {
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import type { Patient, ClinicalNote, Medication } from '@/lib/types';
-import { getBedById, getDoctorById, getUserById } from '@/lib/data';
+import { getBedById, getDoctorById, getUserById, getPatientById } from '@/lib/data';
 import { FileText, Stethoscope, Beaker, Pill, MessageSquare, PlusCircle } from 'lucide-react';
 import { GenerateDischargeSummary } from './generate-discharge-summary';
 import { Button } from '@/components/ui/button';
 import { format } from 'date-fns';
 import { Label } from '@/components/ui/label';
 import { useNotifications } from '@/context/notification-provider';
+import { useInterval } from 'react-use';
 
 function NoteCard({ note }: { note: ClinicalNote }) {
   const author = getUserById(note.authorId);
@@ -68,6 +69,16 @@ export function PatientDetailsView({ patient: initialPatient }: { patient: Patie
   const [medName, setMedName] = React.useState('');
   const [medDosage, setMedDosage] = React.useState('');
   const [medFrequency, setMedFrequency] = React.useState('');
+  
+  // This is a workaround for the prototype to ensure data stays in sync
+  // In a real app, you would use a proper state management library or WebSockets
+  useInterval(() => {
+    const freshPatientData = getPatientById(initialPatient.id);
+    if (freshPatientData) {
+      setPatient(JSON.parse(JSON.stringify(freshPatientData)));
+    }
+  }, 2000);
+
 
   const infoItems = [
     { label: 'Age', value: patient.age },
