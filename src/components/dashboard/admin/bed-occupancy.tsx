@@ -1,6 +1,6 @@
 'use client';
 import { PieChart, Pie, Cell, Tooltip, Legend, ResponsiveContainer } from 'recharts';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Separator } from '@/components/ui/separator';
 import type { Bed } from "@/lib/types";
 
@@ -34,7 +34,7 @@ export function BedOccupancy({ beds }: { beds: Bed[] }) {
   }, {} as Record<string, { total: number, occupied: number }>);
 
   return (
-    <Card className="h-full">
+    <>
       <CardHeader>
         <CardTitle>Bed Occupancy</CardTitle>
         <CardDescription>Total Beds: {totalBeds}</CardDescription>
@@ -69,6 +69,6 @@ export function BedOccupancy({ beds }: { beds: Bed[] }) {
             ))}
         </div>
       </CardContent>
-    </Card>
+    </>
   );
 }

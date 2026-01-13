@@ -4,6 +4,7 @@ import { BedOccupancy } from '@/components/dashboard/admin/bed-occupancy';
 import { AdmissionsTable } from '@/components/dashboard/admin/admissions-table';
 import { AdmissionsChart } from '@/components/dashboard/admin/admissions-chart';
 import { patients, beds, users } from '@/lib/data';
+import { Card } from '@/components/ui/card';
 
 export default function AdminDashboardPage() {
   const admittedPatients = patients.filter(p => !p.dischargeDate);
@@ -30,7 +31,9 @@ export default function AdminDashboardPage() {
             <AdmissionsTable patients={admittedPatients} />
           </div>
           <div className="lg:col-span-1 grid gap-8">
-            <BedOccupancy beds={beds} />
+            <Card>
+              <BedOccupancy beds={beds} />
+            </Card>
             <AdmissionsChart />
           </div>
         </div>

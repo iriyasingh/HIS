@@ -22,7 +22,7 @@ export default function DashboardLayout({
 
   return (
     <SidebarProvider>
-      <div className="min-h-screen">
+      <div className="relative min-h-screen">
         <Sidebar>
           <SidebarNav user={user} />
         </Sidebar>
@@ -30,7 +30,7 @@ export default function DashboardLayout({
           <div className="flex flex-1 flex-col">
             <DashboardHeader user={user} />
             <main className="flex-1 p-4 md:p-6 lg:p-8">
-              {children}
+                {children}
             </main>
           </div>
         </SidebarInset>
