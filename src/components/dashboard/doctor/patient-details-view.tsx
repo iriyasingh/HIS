@@ -51,7 +51,7 @@ function NoteCard({ note }: { note: ClinicalNote }) {
             {format(new Date(note.createdAt), "PPpp")}
           </time>
         </div>
-        <p className="text-sm text-muted-foreground">{note.content}</p>
+        <div className="text-sm text-muted-foreground">{note.content}</div>
       </div>
     </div>
   );

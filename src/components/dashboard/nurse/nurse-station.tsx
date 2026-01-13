@@ -35,7 +35,7 @@ function NoteCard({ note }: { note: ClinicalNote }) {
             {format(new Date(note.createdAt), "PPpp")}
           </time>
         </div>
-        <p className="text-sm text-muted-foreground">{note.content}</p>
+        <div className="text-sm text-muted-foreground">{note.content}</div>
       </div>
     </div>
   );
@@ -62,7 +62,7 @@ function PatientChartDialog({ patient: initialPatient }: { patient: Patient }) {
       });
 
       // Also update the local state to trigger re-render
-      setPatient(masterPatientRecord);
+      setPatient(JSON.parse(JSON.stringify(masterPatientRecord)));
       
       // Trigger notification
       addNotification({
@@ -180,7 +180,7 @@ export function NurseStation({ patients }: { patients: Patient[] }) {
                   </TableCell>
                   <TableCell>
                     <span className={`font-semibold ${pendingMeds > 0 ? 'text-destructive' : 'text-primary'}`}>
-                      {pendingMeds}
+                      {pendingMds}
                     </span>
                   </TableCell>
                   <TableCell>
