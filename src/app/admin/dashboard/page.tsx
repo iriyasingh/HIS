@@ -2,6 +2,7 @@ import DashboardLayout from '@/components/dashboard/layout';
 import { SummaryCards } from '@/components/dashboard/admin/summary-cards';
 import { BedOccupancy } from '@/components/dashboard/admin/bed-occupancy';
 import { AdmissionsTable } from '@/components/dashboard/admin/admissions-table';
+import { AdmissionsChart } from '@/components/dashboard/admin/admissions-chart';
 import { patients, beds, users } from '@/lib/data';
 
 export default function AdminDashboardPage() {
@@ -28,8 +29,9 @@ export default function AdminDashboardPage() {
           <div className="lg:col-span-2">
             <AdmissionsTable patients={admittedPatients} />
           </div>
-          <div className="lg:col-span-1">
+          <div className="lg:col-span-1 grid gap-8">
             <BedOccupancy beds={beds} />
+            <AdmissionsChart />
           </div>
         </div>
       </div>
