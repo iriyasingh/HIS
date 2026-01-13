@@ -21,7 +21,7 @@ export function PatientList({ patients }: { patients: Patient[] }) {
         <CardTitle>Assigned Patients</CardTitle>
         <CardDescription>Click on a patient to view their full details.</CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent className="p-0">
         <Table>
           <TableHeader>
             <TableRow>
