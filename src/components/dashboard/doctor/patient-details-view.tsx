@@ -33,6 +33,7 @@ import { GenerateDischargeSummary } from './generate-discharge-summary';
 import { Button } from '@/components/ui/button';
 import { format } from 'date-fns';
 import { Label } from '@/components/ui/label';
+import { useNotifications } from '@/context/notification-provider';
 
 function NoteCard({ note }: { note: ClinicalNote }) {
   const author = getUserById(note.authorId);
@@ -60,6 +61,7 @@ export function PatientDetailsView({ patient }: { patient: Patient }) {
   const doctor = getDoctorById(patient.assignedDoctorId);
   const bed = getBedById(patient.bedId || '');
   const [note, setNote] = React.useState('');
+  const { addNotification } = useNotifications();
   
   // State for new medication form
   const [medName, setMedName] = React.useState('');
@@ -84,6 +86,10 @@ export function PatientDetailsView({ patient }: { patient: Patient }) {
         createdAt: new Date().toISOString(),
       };
       patient.notes.unshift(newNote);
+      addNotification({
+        message: `New note added for ${patient.name}`,
+        patientId: patient.id,
+      });
       setNote('');
     }
   };
@@ -100,6 +106,10 @@ export function PatientDetailsView({ patient }: { patient: Patient }) {
         status: 'pending',
       };
       patient.medications.push(newMedication);
+      addNotification({
+        message: `New medication '${medName}' added for ${patient.name}`,
+        patientId: patient.id,
+      });
       // Reset form
       setMedName('');
       setMedDosage('');
