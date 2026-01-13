@@ -5,7 +5,6 @@ import {
   SidebarProvider,
   Sidebar,
   SidebarInset,
-  SidebarRail,
 } from '@/components/ui/sidebar';
 import { getMockUser, users } from '@/lib/data';
 import type { User, UserRole } from '@/lib/types';
@@ -27,12 +26,11 @@ export default function DashboardLayout({
         <Sidebar>
           <SidebarNav user={user} />
         </Sidebar>
-        <SidebarRail />
         <SidebarInset>
           <div className="flex flex-1 flex-col">
             <DashboardHeader user={user} />
             <main className="flex-1 p-4 md:p-6 lg:p-8">
-              <div className="w-full">{children}</div>
+              {children}
             </main>
           </div>
         </SidebarInset>
