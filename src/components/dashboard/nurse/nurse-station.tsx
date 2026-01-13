@@ -13,7 +13,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import type { Patient, ClinicalNote, Medication } from "@/lib/types";
-import { getBedById, getUserById } from '@/lib/data';
+import { getBedById, getUserById, patients as allPatients } from '@/lib/data';
 import { format } from 'date-fns';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
@@ -42,27 +42,34 @@ function NoteCard({ note }: { note: ClinicalNote }) {
 }
 
 
-function PatientChartDialog({ patient }: { patient: Patient }) {
+function PatientChartDialog({ patient: initialPatient }: { patient: Patient }) {
   const { addNotification } = useNotifications();
   // We need to manage the patient state locally to reflect UI changes instantly
-  const [localPatient, setLocalPatient] = React.useState(patient);
+  const [patient, setPatient] = React.useState(initialPatient);
 
   const handleMarkAsGiven = (medicationId: string) => {
-    const updatedPatient = {
-      ...localPatient,
-      medications: localPatient.medications.map(med => {
+    // Find the master patient object and update it.
+    // This simulates a database update.
+    const masterPatientRecord = allPatients.find(p => p.id === patient.id);
+    if (masterPatientRecord) {
+      let medName = '';
+      masterPatientRecord.medications = masterPatientRecord.medications.map(med => {
         if (med.id === medicationId) {
-          addNotification({
-            message: `Medication '${med.name}' was given to ${localPatient.name}.`,
-            patientId: localPatient.id,
-          });
+          medName = med.name;
           return { ...med, status: 'given' as const };
         }
         return med;
-      }),
-    };
-    setLocalPatient(updatedPatient);
-    // In a real app, you would also call an API to persist this change.
+      });
+
+      // Also update the local state to trigger re-render
+      setPatient(masterPatientRecord);
+      
+      // Trigger notification
+      addNotification({
+        message: `Medication '${medName}' was given to ${patient.name}.`,
+        patientId: patient.id,
+      });
+    }
   };
 
   return (
@@ -72,8 +79,8 @@ function PatientChartDialog({ patient }: { patient: Patient }) {
       </DialogTrigger>
       <DialogContent className="max-w-2xl">
         <DialogHeader>
-          <DialogTitle>Chart: {localPatient.name}</DialogTitle>
-          <CardDescription>Patient ID: {localPatient.id} | Diagnosis: {localPatient.diagnosis}</CardDescription>
+          <DialogTitle>Chart: {patient.name}</DialogTitle>
+          <CardDescription>Patient ID: {patient.id} | Diagnosis: {patient.diagnosis}</CardDescription>
         </DialogHeader>
         <div className="mt-4 space-y-6 max-h-[60vh] overflow-y-auto pr-4">
            <div className="space-y-4">
@@ -89,7 +96,7 @@ function PatientChartDialog({ patient }: { patient: Patient }) {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {localPatient.medications.map(med => (
+                  {patient.medications.map(med => (
                     <TableRow key={med.id}>
                       <TableCell className="font-medium">{med.name}</TableCell>
                       <TableCell>{med.dosage}</TableCell>
@@ -120,8 +127,8 @@ function PatientChartDialog({ patient }: { patient: Patient }) {
           <div className="space-y-4">
             <h3 className="font-semibold">Doctor's Progress Notes</h3>
             <div className="space-y-6">
-              {localPatient.notes.length > 0 ? (
-                localPatient.notes.map(note => <NoteCard key={note.id} note={note} />)
+              {patient.notes.length > 0 ? (
+                patient.notes.map(note => <NoteCard key={note.id} note={note} />)
               ) : (
                 <p className="text-center text-muted-foreground py-4">No progress notes available.</p>
               )}
