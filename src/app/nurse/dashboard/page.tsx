@@ -1,6 +1,7 @@
 import DashboardLayout from '@/components/dashboard/layout';
 import { patients, users } from '@/lib/data';
 import { SummaryCards } from '@/components/dashboard/admin/summary-cards';
+import { DashboardNotifications } from '@/components/dashboard/dashboard-notifications';
 
 export default function NurseDashboardPage() {
   const admittedPatients = patients.filter(p => !p.dischargeDate);
@@ -14,6 +15,7 @@ export default function NurseDashboardPage() {
             An overview of your current responsibilities and patient load.
           </p>
         </div>
+        <DashboardNotifications />
          <SummaryCards 
           totalPatients={patients.length} 
           admittedPatients={admittedPatients.length}
