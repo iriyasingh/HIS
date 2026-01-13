@@ -8,8 +8,9 @@ import { getPatientById } from '@/lib/data';
 import { PatientDetailsView } from '@/components/dashboard/doctor/patient-details-view';
 
 
-export default function PatientDetailPage({ params }: { params: { id: string } }) {
-  const patient = getPatientById(params.id);
+export default async function PatientDetailPage({ params }: { params: { id: string } }) {
+  const awaitedParams = await params;
+  const patient = getPatientById(awaitedParams.id);
 
   if (!patient) {
     notFound();
