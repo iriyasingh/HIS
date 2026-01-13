@@ -100,6 +100,7 @@ const SidebarProvider = React.forwardRef<
               "group/sidebar-wrapper flex min-h-screen w-full",
               className
             )}
+            data-state={state}
             ref={ref}
             {...props}
           >
@@ -146,7 +147,7 @@ const Sidebar = React.forwardRef<
         <div
           ref={ref}
           className={cn(
-            "hidden md:flex flex-col h-screen border-r bg-card text-card-foreground transition-all duration-300 ease-in-out",
+            "hidden md:flex flex-col h-screen border-r bg-card text-card-foreground transition-all duration-300 ease-in-out fixed left-0 top-0 z-20",
             state === "expanded" ? "w-[var(--sidebar-width)]" : "w-[var(--sidebar-width-icon)]",
             className
           )}
