@@ -27,7 +27,7 @@ import {
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import type { Patient, ClinicalNote, Medication } from '@/lib/types';
-import { getBedById, getDoctorById, getUserById, getPatientById } from '@/lib/data';
+import { getBedById, getDoctorById, getUserById, getPatientById, patients as allPatients } from '@/lib/data';
 import { FileText, Stethoscope, Beaker, Pill, MessageSquare, PlusCircle } from 'lucide-react';
 import { GenerateDischargeSummary } from './generate-discharge-summary';
 import { Button } from '@/components/ui/button';
@@ -119,10 +119,13 @@ export function PatientDetailsView({ patient: initialPatient }: { patient: Patie
         duration: 'Ongoing', // Default value
         status: 'pending',
       };
-      setPatient(prev => ({
-          ...prev,
-          medications: [...prev.medications, newMedication]
-      }));
+      
+      const masterPatientRecord = allPatients.find(p => p.id === patient.id);
+      if (masterPatientRecord) {
+        masterPatientRecord.medications.push(newMedication);
+        setPatient(JSON.parse(JSON.stringify(masterPatientRecord)));
+      }
+
       addNotification({
         message: `New medication '${medName}' added for ${patient.name}`,
         patientId: patient.id,
