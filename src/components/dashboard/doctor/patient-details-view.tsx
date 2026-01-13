@@ -16,6 +16,7 @@ import {
   TabsTrigger,
 } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
+import { Input } from '@/components/ui/input';
 import {
   Table,
   TableBody,
@@ -25,12 +26,13 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import type { Patient, ClinicalNote } from '@/lib/types';
+import type { Patient, ClinicalNote, Medication } from '@/lib/types';
 import { getBedById, getDoctorById, getUserById } from '@/lib/data';
-import { FileText, Stethoscope, Beaker, Pill, MessageSquare } from 'lucide-react';
+import { FileText, Stethoscope, Beaker, Pill, MessageSquare, PlusCircle } from 'lucide-react';
 import { GenerateDischargeSummary } from './generate-discharge-summary';
 import { Button } from '@/components/ui/button';
 import { format } from 'date-fns';
+import { Label } from '@/components/ui/label';
 
 function NoteCard({ note }: { note: ClinicalNote }) {
   const author = getUserById(note.authorId);
@@ -58,6 +60,11 @@ export function PatientDetailsView({ patient }: { patient: Patient }) {
   const doctor = getDoctorById(patient.assignedDoctorId);
   const bed = getBedById(patient.bedId || '');
   const [note, setNote] = React.useState('');
+  
+  // State for new medication form
+  const [medName, setMedName] = React.useState('');
+  const [medDosage, setMedDosage] = React.useState('');
+  const [medFrequency, setMedFrequency] = React.useState('');
 
   const infoItems = [
     { label: 'Age', value: patient.age },
@@ -78,6 +85,25 @@ export function PatientDetailsView({ patient }: { patient: Patient }) {
       };
       patient.notes.unshift(newNote);
       setNote('');
+    }
+  };
+
+  const handleAddMedication = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (medName.trim() && medDosage.trim() && medFrequency.trim()) {
+      const newMedication: Medication = {
+        id: `med-${Date.now()}`,
+        name: medName,
+        dosage: medDosage,
+        frequency: medFrequency,
+        duration: 'Ongoing', // Default value
+        status: 'pending',
+      };
+      patient.medications.push(newMedication);
+      // Reset form
+      setMedName('');
+      setMedDosage('');
+      setMedFrequency('');
     }
   };
 
@@ -154,6 +180,27 @@ export function PatientDetailsView({ patient }: { patient: Patient }) {
               <CardTitle>Medication Orders</CardTitle>
             </CardHeader>
             <CardContent>
+              <form onSubmit={handleAddMedication} className="mb-6 space-y-4 rounded-lg border bg-card p-4">
+                <h4 className="font-medium">Add New Medication</h4>
+                <div className="grid gap-4 sm:grid-cols-3">
+                  <div>
+                    <Label htmlFor="medName" className="text-xs">Medication Name</Label>
+                    <Input id="medName" value={medName} onChange={(e) => setMedName(e.target.value)} placeholder="e.g., Lisinopril" />
+                  </div>
+                  <div>
+                    <Label htmlFor="medDosage" className="text-xs">Dosage</Label>
+                    <Input id="medDosage" value={medDosage} onChange={(e) => setMedDosage(e.target.value)} placeholder="e.g., 10mg" />
+                  </div>
+                  <div>
+                    <Label htmlFor="medFrequency" className="text-xs">Frequency</Label>
+                    <Input id="medFrequency" value={medFrequency} onChange={(e) => setMedFrequency(e.target.value)} placeholder="e.g., Once daily" />
+                  </div>
+                </div>
+                <Button type="submit" size="sm">
+                  <PlusCircle className="mr-2" />
+                  Add Medication
+                </Button>
+              </form>
               <Table>
                 <TableHeader>
                   <TableRow>

@@ -14,6 +14,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import type { Patient, ClinicalNote } from "@/lib/types";
 import { getBedById, getUserById } from '@/lib/data';
 import { format } from 'date-fns';
+import { Badge } from '@/components/ui/badge';
+import { Separator } from '@/components/ui/separator';
 
 function NoteCard({ note }: { note: ClinicalNote }) {
   const author = getUserById(note.authorId);
@@ -49,6 +51,34 @@ function PatientChartDialog({ patient }: { patient: Patient }) {
           <CardDescription>Patient ID: {patient.id} | Diagnosis: {patient.diagnosis}</CardDescription>
         </DialogHeader>
         <div className="mt-4 space-y-6 max-h-[60vh] overflow-y-auto pr-4">
+           <div className="space-y-4">
+            <h3 className="font-semibold">Medication Orders</h3>
+             <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Medication</TableHead>
+                    <TableHead>Dosage</TableHead>
+                    <TableHead>Frequency</TableHead>
+                    <TableHead>Status</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {patient.medications.map(med => (
+                    <TableRow key={med.id}>
+                      <TableCell className="font-medium">{med.name}</TableCell>
+                      <TableCell>{med.dosage}</TableCell>
+                      <TableCell>{med.frequency}</TableCell>
+                      <TableCell>
+                        <Badge variant={med.status === 'given' ? 'default' : 'secondary'}>{med.status}</Badge>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+          </div>
+
+          <Separator />
+
           <div className="space-y-4">
             <h3 className="font-semibold">Doctor's Progress Notes</h3>
             <div className="space-y-6">
