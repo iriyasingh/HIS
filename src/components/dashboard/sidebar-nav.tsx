@@ -40,8 +40,8 @@ const navItems: Record<UserRole, { href: string; icon: React.ElementType; label:
     { href: '#', icon: BedDouble, label: 'Bed Occupancy' },
   ],
   Nurse: [
-    { href: '/nurse/dashboard', icon: LayoutDashboard, label: 'Nurse Station' },
-    { href: '#', icon: Users, label: 'All Patients' },
+    { href: '/nurse/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
+    { href: '/nurse/dashboard/all-patients', icon: Users, label: 'All Patients' },
   ],
   Patient: [
     { href: '/patient/dashboard', icon: LayoutDashboard, label: 'My Dashboard' },
