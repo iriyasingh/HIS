@@ -19,7 +19,7 @@ import {
 } from '@/components/ui/select';
 import { Upload } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { allPatients } from '@/lib/data';
+import { patients } from '@/lib/data';
 import type { LabReport, Patient } from '@/lib/types';
 import { useNotifications } from '@/context/notification-provider';
 
@@ -40,7 +40,7 @@ export function ReportUploader({ patient }: { patient: Patient }) {
       return;
     }
 
-    const masterPatientRecord = allPatients.find(p => p.id === patient.id);
+    const masterPatientRecord = patients.find(p => p.id === patient.id);
     if (masterPatientRecord) {
         const newReport: LabReport = {
             id: `lab-${Date.now()}`,
