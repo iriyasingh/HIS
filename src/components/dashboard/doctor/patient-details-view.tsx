@@ -26,7 +26,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import type { Patient, ClinicalNote, Medication, User } from '@/lib/types';
+import type { Patient, ClinicalNote, Medication, User, LabReport } from '@/lib/types';
 import { getBedById, getDoctorById, getUserById, getPatientById, patients as allPatients } from '@/lib/data';
 import { FileText, Stethoscope, Beaker, Pill, MessageSquare, PlusCircle } from 'lucide-react';
 import { GenerateDischargeSummary } from './generate-discharge-summary';
@@ -35,6 +35,14 @@ import { format } from 'date-fns';
 import { Label } from '@/components/ui/label';
 import { useNotifications } from '@/context/notification-provider';
 import { useInterval } from 'react-use';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogTrigger,
+} from '@/components/ui/dialog';
 
 function NoteCard({ note }: { note: ClinicalNote }) {
   const author = getUserById(note.authorId) as User;
@@ -59,6 +67,27 @@ function NoteCard({ note }: { note: ClinicalNote }) {
         <div className="text-sm mt-1">{note.content}</div>
       </div>
     </div>
+  );
+}
+
+function ReportViewer({ report }: { report: LabReport }) {
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button variant="outline" size="sm">View Report</Button>
+      </DialogTrigger>
+      <DialogContent className="max-w-3xl">
+        <DialogHeader>
+          <DialogTitle>{report.type} Report</DialogTitle>
+          <DialogDescription>
+            Patient: {getPatientById(report.patientId)?.name} | Uploaded: {report.uploadedAt}
+          </DialogDescription>
+        </DialogHeader>
+        <div className="mt-4 max-h-[60vh] overflow-y-auto">
+          <img src={report.fileUrl} alt={`${report.type} report`} className="w-full h-auto rounded-md" data-ai-hint="medical report"/>
+        </div>
+      </DialogContent>
+    </Dialog>
   );
 }
 
@@ -280,7 +309,7 @@ export function PatientDetailsView({ patient: initialPatient }: { patient: Patie
                         <p className="font-medium">{report.type}</p>
                         <p className="text-sm text-muted-foreground">Uploaded: {report.uploadedAt}</p>
                       </div>
-                      <Badge>View</Badge>
+                      <ReportViewer report={report} />
                     </li>
                   ))}
                 </ul>

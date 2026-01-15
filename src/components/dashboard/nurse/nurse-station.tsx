@@ -11,14 +11,14 @@ import {
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import type { Patient, ClinicalNote, User } from "@/lib/types";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogTrigger } from "@/components/ui/dialog";
+import type { Patient, ClinicalNote, User, LabReport } from "@/lib/types";
 import { getBedById, getUserById, patients as allPatients, getPatientById } from '@/lib/data';
 import { format } from 'date-fns';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { useNotifications } from '@/context/notification-provider';
-import { CheckCircle } from 'lucide-react';
+import { CheckCircle, Beaker } from 'lucide-react';
 import { useInterval } from 'react-use';
 import { Textarea } from '@/components/ui/textarea';
 
@@ -45,6 +45,27 @@ function NoteCard({ note }: { note: ClinicalNote }) {
         <div className="text-sm mt-1">{note.content}</div>
       </div>
     </div>
+  );
+}
+
+function ReportViewer({ report }: { report: LabReport }) {
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button variant="outline" size="sm">View Report</Button>
+      </DialogTrigger>
+      <DialogContent className="max-w-3xl">
+        <DialogHeader>
+          <DialogTitle>{report.type} Report</DialogTitle>
+          <DialogDescription>
+            Patient: {getPatientById(report.patientId)?.name} | Uploaded: {report.uploadedAt}
+          </DialogDescription>
+        </DialogHeader>
+        <div className="mt-4 max-h-[60vh] overflow-y-auto">
+          <img src={report.fileUrl} alt={`${report.type} report`} className="w-full h-auto rounded-md" data-ai-hint="medical report"/>
+        </div>
+      </DialogContent>
+    </Dialog>
   );
 }
 
@@ -114,78 +135,106 @@ function PatientChartDialog({ patient: initialPatient }: { patient: Patient }) {
       <DialogTrigger asChild>
         <Button variant="outline" size="sm">View Chart</Button>
       </DialogTrigger>
-      <DialogContent className="max-w-2xl">
+      <DialogContent className="max-w-4xl grid-rows-[auto,1fr] h-[90vh]">
         <DialogHeader>
           <DialogTitle>Chart: {patient.name}</DialogTitle>
           <CardDescription>Patient ID: {patient.id} | Diagnosis: {patient.diagnosis}</CardDescription>
         </DialogHeader>
-        <div className="mt-4 space-y-6 max-h-[60vh] overflow-y-auto pr-4">
-           <div className="space-y-4">
-            <h3 className="font-semibold">Medication Orders</h3>
-             <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Medication</TableHead>
-                    <TableHead>Dosage</TableHead>
-                    <TableHead>Frequency</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead className="text-right">Action</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {patient.medications.map(med => (
-                    <TableRow key={med.id}>
-                      <TableCell className="font-medium">{med.name}</TableCell>
-                      <TableCell>{med.dosage}</TableCell>
-                      <TableCell>{med.frequency}</TableCell>
-                      <TableCell>
-                        <Badge variant={med.status === 'given' ? 'default' : 'secondary'}>{med.status}</Badge>
-                      </TableCell>
-                       <TableCell className="text-right">
-                        {med.status === 'pending' && (
-                          <Button 
-                            variant="outline"
-                            size="sm"
-                            onClick={() => handleMarkAsGiven(med.id)}
-                          >
-                            <CheckCircle className="mr-2 h-4 w-4" />
-                            Mark as Given
-                          </Button>
-                        )}
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-          </div>
-
-          <Separator />
-
-          <div className="space-y-4">
-            <h3 className="font-semibold">Add Nursing Note</h3>
-            <div className="space-y-2">
-                <Textarea 
-                  placeholder="Add a daily update for the patient..." 
-                  value={nursingNote}
-                  onChange={(e) => setNursingNote(e.target.value)}
-                  rows={3}
-                />
-                <Button onClick={handleAddNursingNote} disabled={!nursingNote.trim()}>Add Update</Button>
+        <div className="mt-4 overflow-y-auto pr-4">
+          <Tabs defaultValue="meds" className="w-full">
+            <TabsList className="grid w-full grid-cols-3">
+              <TabsTrigger value="meds">Medication Orders</TabsTrigger>
+              <TabsTrigger value="notes">Progress Notes</TabsTrigger>
+              <TabsTrigger value="labs">Lab Reports</TabsTrigger>
+            </TabsList>
+            <TabsContent value="meds" className="mt-4">
+              <div className="space-y-4">
+                <h3 className="font-semibold">Medication Orders</h3>
+                <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Medication</TableHead>
+                        <TableHead>Dosage</TableHead>
+                        <TableHead>Frequency</TableHead>
+                        <TableHead>Status</TableHead>
+                        <TableHead className="text-right">Action</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {patient.medications.map(med => (
+                        <TableRow key={med.id}>
+                          <TableCell className="font-medium">{med.name}</TableCell>
+                          <TableCell>{med.dosage}</TableCell>
+                          <TableCell>{med.frequency}</TableCell>
+                          <TableCell>
+                            <Badge variant={med.status === 'given' ? 'default' : 'secondary'}>{med.status}</Badge>
+                          </TableCell>
+                          <TableCell className="text-right">
+                            {med.status === 'pending' && (
+                              <Button 
+                                variant="outline"
+                                size="sm"
+                                onClick={() => handleMarkAsGiven(med.id)}
+                              >
+                                <CheckCircle className="mr-2 h-4 w-4" />
+                                Mark as Given
+                              </Button>
+                            )}
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
               </div>
-          </div>
-
-          <Separator />
-
-          <div className="space-y-4">
-            <h3 className="font-semibold">Patient Updates & Notes</h3>
-            <div className="space-y-6">
-              {patient.notes.length > 0 ? (
-                patient.notes.map(note => <NoteCard key={note.id} note={note} />)
-              ) : (
-                <p className="text-center text-muted-foreground py-4">No progress notes available.</p>
-              )}
-            </div>
-          </div>
+            </TabsContent>
+            <TabsContent value="notes" className="mt-4">
+                <div className="space-y-4">
+                  <h3 className="font-semibold">Add Nursing Note</h3>
+                  <div className="space-y-2">
+                      <Textarea 
+                        placeholder="Add a daily update for the patient..." 
+                        value={nursingNote}
+                        onChange={(e) => setNursingNote(e.target.value)}
+                        rows={3}
+                      />
+                      <Button onClick={handleAddNursingNote} disabled={!nursingNote.trim()}>Add Update</Button>
+                    </div>
+                </div>
+                <Separator className="my-6" />
+                <div className="space-y-4">
+                  <h3 className="font-semibold">Patient Updates & Notes</h3>
+                  <div className="space-y-6">
+                    {patient.notes.length > 0 ? (
+                      patient.notes.map(note => <NoteCard key={note.id} note={note} />)
+                    ) : (
+                      <p className="text-center text-muted-foreground py-4">No progress notes available.</p>
+                    )}
+                  </div>
+                </div>
+            </TabsContent>
+             <TabsContent value="labs">
+              <Card>
+                <CardHeader><CardTitle className="flex items-center"><Beaker className="mr-2" />Lab & Radiology Reports</CardTitle></CardHeader>
+                <CardContent>
+                  {patient.labReports.length > 0 ? (
+                    <ul className="space-y-2">
+                      {patient.labReports.map(report => (
+                        <li key={report.id} className="flex items-center justify-between rounded-md border p-3">
+                          <div>
+                            <p className="font-medium">{report.type}</p>
+                            <p className="text-sm text-muted-foreground">Uploaded: {report.uploadedAt}</p>
+                          </div>
+                          <ReportViewer report={report} />
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="text-center text-muted-foreground py-8">No lab reports available.</p>
+                  )}
+                </CardContent>
+              </Card>
+            </TabsContent>
+          </Tabs>
         </div>
       </DialogContent>
     </Dialog>
