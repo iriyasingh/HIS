@@ -12,7 +12,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import type { Patient, ClinicalNote } from "@/lib/types";
+import type { Patient, ClinicalNote, User } from "@/lib/types";
 import { getBedById, getUserById, patients as allPatients, getPatientById } from '@/lib/data';
 import { format } from 'date-fns';
 import { Badge } from '@/components/ui/badge';
@@ -20,9 +20,12 @@ import { Separator } from '@/components/ui/separator';
 import { useNotifications } from '@/context/notification-provider';
 import { CheckCircle } from 'lucide-react';
 import { useInterval } from 'react-use';
+import { Textarea } from '@/components/ui/textarea';
 
 function NoteCard({ note }: { note: ClinicalNote }) {
-  const author = getUserById(note.authorId);
+  const author = getUserById(note.authorId) as User;
+  const notePrefix = author.role === 'Doctor' ? "Doctor's Note" : "Nurse's Update";
+  
   return (
     <div className="flex items-start gap-4">
       <Avatar className="h-9 w-9 border">
@@ -31,12 +34,15 @@ function NoteCard({ note }: { note: ClinicalNote }) {
       </Avatar>
       <div className="flex-1">
         <div className="flex items-center justify-between">
-          <p className="font-semibold">{author?.name}</p>
+          <div>
+            <p className="font-semibold">{author?.name}</p>
+            <p className="text-xs font-medium text-muted-foreground">{notePrefix}</p>
+          </div>
           <time className="text-xs text-muted-foreground">
             {format(new Date(note.createdAt), "PPpp")}
           </time>
         </div>
-        <div className="text-sm text-muted-foreground">{note.content}</div>
+        <div className="text-sm mt-1">{note.content}</div>
       </div>
     </div>
   );
@@ -47,6 +53,7 @@ function PatientChartDialog({ patient: initialPatient }: { patient: Patient }) {
   const { addNotification, notifications } = useNotifications();
   const [patient, setPatient] = React.useState(initialPatient);
   const [isOpen, setIsOpen] = React.useState(false);
+  const [nursingNote, setNursingNote] = React.useState('');
 
   // Poll for updates when the dialog is open
   useInterval(() => {
@@ -76,6 +83,29 @@ function PatientChartDialog({ patient: initialPatient }: { patient: Patient }) {
         message: `Medication '${medName}' was given to ${patient.name}.`,
         patientId: patient.id,
       });
+    }
+  };
+
+  const handleAddNursingNote = () => {
+    if (nursingNote.trim()) {
+      const newNote: ClinicalNote = {
+        id: `note-${Date.now()}`,
+        authorId: 'user-3', // Mocking nurse 'Chloe Bennett'
+        content: nursingNote,
+        createdAt: new Date().toISOString(),
+      };
+      
+      const masterPatientRecord = allPatients.find(p => p.id === patient.id);
+      if (masterPatientRecord) {
+        masterPatientRecord.notes.unshift(newNote);
+        setPatient(JSON.parse(JSON.stringify(masterPatientRecord)));
+      }
+      
+      addNotification({
+        message: `New nursing note added for ${patient.name}`,
+        patientId: patient.id,
+      });
+      setNursingNote('');
     }
   };
 
@@ -132,7 +162,22 @@ function PatientChartDialog({ patient: initialPatient }: { patient: Patient }) {
           <Separator />
 
           <div className="space-y-4">
-            <h3 className="font-semibold">Doctor's Progress Notes</h3>
+            <h3 className="font-semibold">Add Nursing Note</h3>
+            <div className="space-y-2">
+                <Textarea 
+                  placeholder="Add a daily update for the patient..." 
+                  value={nursingNote}
+                  onChange={(e) => setNursingNote(e.target.value)}
+                  rows={3}
+                />
+                <Button onClick={handleAddNursingNote} disabled={!nursingNote.trim()}>Add Update</Button>
+              </div>
+          </div>
+
+          <Separator />
+
+          <div className="space-y-4">
+            <h3 className="font-semibold">Patient Updates & Notes</h3>
             <div className="space-y-6">
               {patient.notes.length > 0 ? (
                 patient.notes.map(note => <NoteCard key={note.id} note={note} />)

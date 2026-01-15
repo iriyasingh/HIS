@@ -26,7 +26,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import type { Patient, ClinicalNote, Medication } from '@/lib/types';
+import type { Patient, ClinicalNote, Medication, User } from '@/lib/types';
 import { getBedById, getDoctorById, getUserById, getPatientById, patients as allPatients } from '@/lib/data';
 import { FileText, Stethoscope, Beaker, Pill, MessageSquare, PlusCircle } from 'lucide-react';
 import { GenerateDischargeSummary } from './generate-discharge-summary';
@@ -37,7 +37,9 @@ import { useNotifications } from '@/context/notification-provider';
 import { useInterval } from 'react-use';
 
 function NoteCard({ note }: { note: ClinicalNote }) {
-  const author = getUserById(note.authorId);
+  const author = getUserById(note.authorId) as User;
+  const notePrefix = author.role === 'Doctor' ? "Doctor's Note" : "Nurse's Update";
+  
   return (
     <div className="flex items-start gap-4">
       <Avatar className="h-9 w-9 border">
@@ -46,12 +48,15 @@ function NoteCard({ note }: { note: ClinicalNote }) {
       </Avatar>
       <div className="flex-1">
         <div className="flex items-center justify-between">
-          <p className="font-semibold">{author?.name}</p>
+           <div>
+            <p className="font-semibold">{author?.name}</p>
+            <p className="text-xs font-medium text-muted-foreground">{notePrefix}</p>
+          </div>
           <time className="text-xs text-muted-foreground">
             {format(new Date(note.createdAt), "PPpp")}
           </time>
         </div>
-        <div className="text-sm text-muted-foreground">{note.content}</div>
+        <div className="text-sm mt-1">{note.content}</div>
       </div>
     </div>
   );
@@ -187,7 +192,7 @@ export function PatientDetailsView({ patient: initialPatient }: { patient: Patie
         <TabsContent value="progress">
           <Card>
             <CardHeader>
-              <CardTitle>Progress Notes</CardTitle>
+              <CardTitle>Progress Notes & Updates</CardTitle>
             </CardHeader>
             <CardContent className="space-y-6">
               <div className="space-y-4">
