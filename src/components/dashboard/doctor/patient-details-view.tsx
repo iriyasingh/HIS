@@ -96,10 +96,15 @@ export function PatientDetailsView({ patient: initialPatient }: { patient: Patie
         content: note,
         createdAt: new Date().toISOString(),
       };
-      setPatient(prev => ({
-        ...prev,
-        notes: [newNote, ...prev.notes],
-      }));
+      
+      // Find the master patient record and update it
+      const masterPatientRecord = allPatients.find(p => p.id === patient.id);
+      if (masterPatientRecord) {
+        masterPatientRecord.notes.unshift(newNote);
+        // Also update the local state to trigger re-render immediately
+        setPatient(JSON.parse(JSON.stringify(masterPatientRecord)));
+      }
+      
       addNotification({
         message: `New note added for ${patient.name}`,
         patientId: patient.id,
