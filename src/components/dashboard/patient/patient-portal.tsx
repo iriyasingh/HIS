@@ -1,3 +1,7 @@
+'use client';
+
+import * as React from 'react';
+import { useInterval } from 'react-use';
 import {
   Card,
   CardContent,
@@ -14,15 +18,25 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { Badge } from '@/components/ui/badge';
 import { Progress } from "@/components/ui/progress";
 import type { Patient } from '@/lib/types';
-import { getBedById, getDoctorById } from '@/lib/data';
+import { getBedById, getDoctorById, getPatientById } from '@/lib/data';
 import { Stethoscope, Pill, FileText, BedDouble, DollarSign } from 'lucide-react';
+import { useNotifications } from '@/context/notification-provider';
 
-export function PatientPortal({ patient }: { patient: Patient }) {
+export function PatientPortal({ patient: initialPatient }: { patient: Patient }) {
+  const [patient, setPatient] = React.useState(initialPatient);
+  const { notifications } = useNotifications();
   const doctor = getDoctorById(patient.assignedDoctorId);
   const bed = getBedById(patient.bedId || '');
+
+  useInterval(() => {
+    const freshPatientData = getPatientById(initialPatient.id);
+    if (freshPatientData && JSON.stringify(patient) !== JSON.stringify(freshPatientData)) {
+      setPatient(JSON.parse(JSON.stringify(freshPatientData)));
+    }
+  }, 1000);
+
 
   return (
     <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">

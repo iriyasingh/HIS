@@ -75,9 +75,11 @@ export function PatientDetailsView({ patient: initialPatient }: { patient: Patie
   useInterval(() => {
     const freshPatientData = getPatientById(initialPatient.id);
     if (freshPatientData) {
-      setPatient(JSON.parse(JSON.stringify(freshPatientData)));
+        if (JSON.stringify(patient) !== JSON.stringify(freshPatientData)) {
+            setPatient(JSON.parse(JSON.stringify(freshPatientData)));
+        }
     }
-  }, 2000);
+  }, 1000);
 
 
   const infoItems = [
@@ -97,11 +99,9 @@ export function PatientDetailsView({ patient: initialPatient }: { patient: Patie
         createdAt: new Date().toISOString(),
       };
       
-      // Find the master patient record and update it
       const masterPatientRecord = allPatients.find(p => p.id === patient.id);
       if (masterPatientRecord) {
         masterPatientRecord.notes.unshift(newNote);
-        // Also update the local state to trigger re-render immediately
         setPatient(JSON.parse(JSON.stringify(masterPatientRecord)));
       }
       

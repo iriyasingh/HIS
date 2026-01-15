@@ -12,13 +12,14 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import type { Patient, ClinicalNote, Medication } from "@/lib/types";
-import { getBedById, getUserById, patients as allPatients } from '@/lib/data';
+import type { Patient, ClinicalNote } from "@/lib/types";
+import { getBedById, getUserById, patients as allPatients, getPatientById } from '@/lib/data';
 import { format } from 'date-fns';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { useNotifications } from '@/context/notification-provider';
 import { CheckCircle } from 'lucide-react';
+import { useInterval } from 'react-use';
 
 function NoteCard({ note }: { note: ClinicalNote }) {
   const author = getUserById(note.authorId);
@@ -43,13 +44,21 @@ function NoteCard({ note }: { note: ClinicalNote }) {
 
 
 function PatientChartDialog({ patient: initialPatient }: { patient: Patient }) {
-  const { addNotification } = useNotifications();
-  // We need to manage the patient state locally to reflect UI changes instantly
+  const { addNotification, notifications } = useNotifications();
   const [patient, setPatient] = React.useState(initialPatient);
+  const [isOpen, setIsOpen] = React.useState(false);
+
+  // Poll for updates when the dialog is open
+  useInterval(() => {
+    if (isOpen) {
+      const freshPatientData = getPatientById(initialPatient.id);
+      if (freshPatientData && JSON.stringify(patient) !== JSON.stringify(freshPatientData)) {
+        setPatient(JSON.parse(JSON.stringify(freshPatientData)));
+      }
+    }
+  }, 1000);
 
   const handleMarkAsGiven = (medicationId: string) => {
-    // Find the master patient object and update it.
-    // This simulates a database update.
     const masterPatientRecord = allPatients.find(p => p.id === patient.id);
     if (masterPatientRecord) {
       let medName = '';
@@ -61,10 +70,8 @@ function PatientChartDialog({ patient: initialPatient }: { patient: Patient }) {
         return med;
       });
 
-      // Also update the local state to trigger re-render
       setPatient(JSON.parse(JSON.stringify(masterPatientRecord)));
       
-      // Trigger notification
       addNotification({
         message: `Medication '${medName}' was given to ${patient.name}.`,
         patientId: patient.id,
@@ -73,7 +80,7 @@ function PatientChartDialog({ patient: initialPatient }: { patient: Patient }) {
   };
 
   return (
-    <Dialog>
+    <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>
         <Button variant="outline" size="sm">View Chart</Button>
       </DialogTrigger>
@@ -140,7 +147,20 @@ function PatientChartDialog({ patient: initialPatient }: { patient: Patient }) {
   )
 }
 
-export function NurseStation({ patients }: { patients: Patient[] }) {
+export function NurseStation({ patients: initialPatients }: { patients: Patient[] }) {
+  const [patients, setPatients] = React.useState(initialPatients);
+  const { notifications } = useNotifications();
+
+  useInterval(() => {
+    // A simple way to trigger a refresh if the underlying data changes
+    const patientIds = patients.map(p => p.id);
+    const freshPatients = patientIds.map(id => getPatientById(id)).filter(Boolean) as Patient[];
+    if (JSON.stringify(freshPatients) !== JSON.stringify(patients)) {
+        setPatients(freshPatients);
+    }
+  }, 1000);
+
+
   return (
     <Card>
       <CardHeader>
