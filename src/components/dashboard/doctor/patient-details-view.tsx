@@ -157,7 +157,9 @@ export function PatientDetailsView({ patient: initialPatient }: { patient: Patie
           </Avatar>
           <div className="flex-1">
             <CardTitle className="font-headline text-2xl">{patient.name}</CardTitle>
-            <CardDescription>{patient.diagnosis}</CardDescription>
+            <CardDescription>
+              Patient ID: {patient.id} | Diagnosis: {patient.diagnosis}
+            </CardDescription>
             <div className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2 text-sm sm:grid-cols-3">
               {infoItems.map(item => (
                 <div key={item.label} className="flex">
