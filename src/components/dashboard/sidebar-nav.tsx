@@ -31,8 +31,8 @@ import { cn } from '@/lib/utils';
 const navItems: Record<UserRole, { href: string; icon: React.ElementType; label: string }[]> = {
   Admin: [
     { href: '/admin/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
-    { href: '#', icon: Users, label: 'Staff Management' },
-    { href: '#', icon: BedDouble, label: 'Bed Management' },
+    { href: '/admin/staff', icon: Users, label: 'Staff Management' },
+    { href: '/admin/beds', icon: BedDouble, label: 'Bed Management' },
   ],
   Doctor: [
     { href: '/doctor/dashboard', icon: LayoutDashboard, label: 'My Patients' },
