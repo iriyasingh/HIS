@@ -48,6 +48,7 @@ export default function LoginPage() {
                   <SelectItem value="Nurse">Nurse</SelectItem>
                   <SelectItem value="Patient">Patient</SelectItem>
                   <SelectItem value="Labs">Lab Technician</SelectItem>
+                  <SelectItem value="Insurance">Insurance</SelectItem>
                 </SelectContent>
               </Select>
             </div>

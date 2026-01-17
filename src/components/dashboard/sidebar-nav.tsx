@@ -11,6 +11,7 @@ import {
   FileText,
   HeartPulse,
   LogOut,
+  Shield,
 } from 'lucide-react';
 
 import {
@@ -50,6 +51,9 @@ const navItems: Record<UserRole, { href: string; icon: React.ElementType; label:
   Labs: [
     { href: '/labs/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
     { href: '#', icon: FlaskConical, label: 'Upload Report' },
+  ],
+  Insurance: [
+    { href: '/insurance/dashboard', icon: Shield, label: 'Claims Overview' },
   ],
 };
 

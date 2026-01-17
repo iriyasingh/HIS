@@ -11,6 +11,7 @@ export const users: User[] = [
   { id: 'user-8', name: 'Dr. Kenji Tanaka', email: 'k.tanaka@medtrack.pro', role: 'Doctor', avatarUrl: 'https://picsum.photos/seed/avatar8/100/100' },
   { id: 'user-9', name: 'Olivia Blue', email: 'o.blue@example.com', role: 'Patient', avatarUrl: 'https://picsum.photos/seed/avatar9/100/100' },
   { id: 'user-10', name: 'David Chen', email: 'd.chen@medtrack.pro', role: 'Nurse', avatarUrl: 'https://picsum.photos/seed/avatar10/100/100' },
+  { id: 'user-11', name: 'Eleanor Vance', email: 'e.vance@securehealth.com', role: 'Insurance', avatarUrl: 'https://picsum.photos/seed/avatar11/100/100' },
 ];
 
 export const beds: Bed[] = [
@@ -45,7 +46,7 @@ export const patients: Patient[] = [
       { id: 'med-2', name: 'Atorvastatin', dosage: '40mg', frequency: 'Once daily', duration: 'Ongoing', status: 'given' },
       { id: 'med-10', name: 'Lisinopril', dosage: '10mg', frequency: 'Once daily', duration: 'Ongoing', status: 'pending' },
     ],
-    labReports: [{ id: 'lab-1', patientId: 'patient-1', type: 'Blood Test', uploadedAt: '2024-07-15', fileUrl: '#' }],
+    labReports: [{ id: 'lab-1', patientId: 'patient-1', type: 'Blood Test', uploadedAt: '2024-07-15', fileUrl: 'https://picsum.photos/seed/report1/600/800' }],
     notes: [
       { id: 'note-1', authorId: 'user-1', content: 'Patient remains stable post-op. Vitals are within normal limits. Continue monitoring.', createdAt: '2024-07-16T10:00:00Z' },
       { id: 'note-2', authorId: 'user-1', content: 'Discussed discharge plan with patient. Aiming for discharge in 2 days if progress continues.', createdAt: '2024-07-17T11:30:00Z' }
@@ -69,7 +70,7 @@ export const patients: Patient[] = [
       { id: 'med-3', name: 'Ceftriaxone', dosage: '1g', frequency: 'IV, twice daily', duration: '7 days', status: 'given' },
       { id: 'med-4', name: 'Paracetamol', dosage: '500mg', frequency: 'As needed for fever', duration: 'As needed', status: 'pending' },
     ],
-    labReports: [{ id: 'lab-2', patientId: 'patient-2', type: 'X-Ray', uploadedAt: '2024-07-18', fileUrl: '#' }],
+    labReports: [{ id: 'lab-2', patientId: 'patient-2', type: 'X-Ray', uploadedAt: '2024-07-18', fileUrl: 'https://picsum.photos/seed/report2/600/800' }],
     notes: [],
     billingSummary: { total: 4500, paid: 4500, due: 0 },
     insurance: { provider: 'HealthGuard', policyNumber: 'HG12345' },
@@ -90,7 +91,7 @@ export const patients: Patient[] = [
     medications: [
       { id: 'med-5', name: 'Ibuprofen', dosage: '400mg', frequency: 'As needed for pain', duration: '5 days', status: 'given' },
     ],
-    labReports: [{ id: 'lab-3', patientId: 'patient-3', type: 'CT Scan', uploadedAt: '2024-07-20', fileUrl: '#' }],
+    labReports: [{ id: 'lab-3', patientId: 'patient-3', type: 'CT Scan', uploadedAt: '2024-07-20', fileUrl: 'https://picsum.photos/seed/report3/600/800' }],
     notes: [],
     billingSummary: { total: 8200, paid: 8200, due: 0 },
     insurance: { provider: 'State Farm', policyNumber: 'SF55443' },
@@ -132,7 +133,7 @@ export const patients: Patient[] = [
       { id: 'med-8', name: 'Piperacillin/Tazobactam', dosage: '4.5g', frequency: 'IV, every 6 hours', duration: 'Ongoing', status: 'given' },
       { id: 'med-9', name: 'Norepinephrine', dosage: '0.1 mcg/kg/min', frequency: 'Continuous IV', duration: 'Ongoing', status: 'given' },
     ],
-    labReports: [{ id: 'lab-4', patientId: 'patient-5', type: 'Blood Test', uploadedAt: '2024-07-21', fileUrl: '#' }],
+    labReports: [{ id: 'lab-4', patientId: 'patient-5', type: 'Blood Test', uploadedAt: '2024-07-21', fileUrl: 'https://picsum.photos/seed/report4/600/800' }],
     notes: [],
     billingSummary: { total: 25000, paid: 5000, due: 20000 },
     insurance: { provider: 'Aetna', policyNumber: 'AE45678' },
