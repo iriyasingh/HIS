@@ -10,6 +10,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import type { Patient } from "@/lib/types";
+import { cn } from "@/lib/utils";
 
 export function ClaimsOverview({ patients }: { patients: Patient[] }) {
   return (
@@ -23,8 +24,11 @@ export function ClaimsOverview({ patients }: { patients: Patient[] }) {
           <TableHeader>
             <TableRow>
               <TableHead>Patient</TableHead>
-              <TableHead>Insurance Provider</TableHead>
-              <TableHead>Policy Number</TableHead>
+              <TableHead>Provider</TableHead>
+              <TableHead>Policy #</TableHead>
+              <TableHead>Plan</TableHead>
+              <TableHead>Group #</TableHead>
+              <TableHead>Status</TableHead>
               <TableHead className="text-right">Total Bill</TableHead>
               <TableHead className="text-right">Amount Due</TableHead>
             </TableRow>
@@ -46,6 +50,13 @@ export function ClaimsOverview({ patients }: { patients: Patient[] }) {
                 </TableCell>
                 <TableCell>{patient.insurance.provider}</TableCell>
                 <TableCell className="font-mono text-xs">{patient.insurance.policyNumber}</TableCell>
+                <TableCell>{patient.insurance.planName}</TableCell>
+                <TableCell className="font-mono text-xs">{patient.insurance.groupNumber}</TableCell>
+                <TableCell>
+                  <Badge variant={patient.insurance.isVerified ? 'default' : 'secondary'} className={cn(patient.insurance.isVerified && 'bg-green-500')}>
+                    {patient.insurance.isVerified ? 'Verified' : 'Pending'}
+                  </Badge>
+                </TableCell>
                 <TableCell className="text-right font-medium">${patient.billingSummary.total.toLocaleString()}</TableCell>
                 <TableCell className="text-right font-semibold text-destructive">${patient.billingSummary.due.toLocaleString()}</TableCell>
               </TableRow>

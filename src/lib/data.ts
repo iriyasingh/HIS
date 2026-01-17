@@ -52,7 +52,7 @@ export const patients: Patient[] = [
       { id: 'note-2', authorId: 'user-1', content: 'Discussed discharge plan with patient. Aiming for discharge in 2 days if progress continues.', createdAt: '2024-07-17T11:30:00Z' }
     ],
     billingSummary: { total: 12500, paid: 10000, due: 2500 },
-    insurance: { provider: 'MediCare Plus', policyNumber: 'PL98765' },
+    insurance: { provider: 'MediCare Plus', policyNumber: 'PL98765', planName: 'PPO Gold', groupNumber: 'GRP-123', isVerified: true },
     avatarUrl: 'https://picsum.photos/seed/avatar4/100/100',
   },
   {
@@ -73,7 +73,7 @@ export const patients: Patient[] = [
     labReports: [{ id: 'lab-2', patientId: 'patient-2', type: 'X-Ray', uploadedAt: '2024-07-18', fileUrl: 'https://picsum.photos/seed/report2/600/800' }],
     notes: [],
     billingSummary: { total: 4500, paid: 4500, due: 0 },
-    insurance: { provider: 'HealthGuard', policyNumber: 'HG12345' },
+    insurance: { provider: 'HealthGuard', policyNumber: 'HG12345', planName: 'HMO Basic', groupNumber: 'GRP-456', isVerified: true },
     avatarUrl: 'https://picsum.photos/seed/p_avatar2/100/100',
   },
   {
@@ -94,7 +94,7 @@ export const patients: Patient[] = [
     labReports: [{ id: 'lab-3', patientId: 'patient-3', type: 'CT Scan', uploadedAt: '2024-07-20', fileUrl: 'https://picsum.photos/seed/report3/600/800' }],
     notes: [],
     billingSummary: { total: 8200, paid: 8200, due: 0 },
-    insurance: { provider: 'State Farm', policyNumber: 'SF55443' },
+    insurance: { provider: 'State Farm', policyNumber: 'SF55443', planName: 'Family Plan', groupNumber: 'GRP-789', isVerified: false },
     avatarUrl: 'https://picsum.photos/seed/p_avatar3/100/100',
   },
   {
@@ -115,7 +115,7 @@ export const patients: Patient[] = [
     labReports: [],
     notes: [],
     billingSummary: { total: 3200, paid: 1000, due: 2200 },
-    insurance: { provider: 'UnitedHealth', policyNumber: 'UH99887' },
+    insurance: { provider: 'UnitedHealth', policyNumber: 'UH99887', planName: 'Senior Care', groupNumber: 'GRP-101', isVerified: true },
     avatarUrl: 'https://picsum.photos/seed/p_avatar4/100/100',
   },
   {
@@ -136,7 +136,7 @@ export const patients: Patient[] = [
     labReports: [{ id: 'lab-4', patientId: 'patient-5', type: 'Blood Test', uploadedAt: '2024-07-21', fileUrl: 'https://picsum.photos/seed/report4/600/800' }],
     notes: [],
     billingSummary: { total: 25000, paid: 5000, due: 20000 },
-    insurance: { provider: 'Aetna', policyNumber: 'AE45678' },
+    insurance: { provider: 'Aetna', policyNumber: 'AE45678', planName: 'Corporate Plus', groupNumber: 'GRP-112', isVerified: true },
     avatarUrl: 'https://picsum.photos/seed/avatar9/100/100',
   },
   {
@@ -157,7 +157,7 @@ export const patients: Patient[] = [
     labReports: [],
     notes: [],
     billingSummary: { total: 2800, paid: 2800, due: 0 },
-    insurance: { provider: 'Cigna', policyNumber: 'CG87654' },
+    insurance: { provider: 'Cigna', policyNumber: 'CG87654', planName: 'Individual Pro', groupNumber: 'GRP-131', isVerified: false },
     avatarUrl: 'https://picsum.photos/seed/p_avatar6/100/100',
   },
   {
@@ -178,7 +178,7 @@ export const patients: Patient[] = [
     labReports: [],
     notes: [],
     billingSummary: { total: 1500, paid: 0, due: 1500 },
-    insurance: { provider: 'Blue Cross', policyNumber: 'BC23456' },
+    insurance: { provider: 'Blue Cross', policyNumber: 'BC23456', planName: 'HMO Silver', groupNumber: 'GRP-415', isVerified: true },
     avatarUrl: 'https://picsum.photos/seed/p_avatar7/100/100',
   },
   {
@@ -196,7 +196,7 @@ export const patients: Patient[] = [
     labReports: [],
     notes: [],
     billingSummary: { total: 6000, paid: 1000, due: 5000 },
-    insurance: { provider: 'HealthGuard', policyNumber: 'HG78901' },
+    insurance: { provider: 'HealthGuard', policyNumber: 'HG78901', planName: 'Maternity Plus', groupNumber: 'GRP-617', isVerified: true },
     avatarUrl: 'https://picsum.photos/seed/p_avatar8/100/100',
   },
 ];

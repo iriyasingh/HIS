@@ -65,6 +65,9 @@ export interface Patient {
   insurance: {
     provider: string;
     policyNumber: string;
+    planName: string;
+    groupNumber: string;
+    isVerified: boolean;
   };
   avatarUrl: string;
 }
