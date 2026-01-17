@@ -5,22 +5,34 @@ import { useRouter } from 'next/navigation';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Input } from '@/components/ui/input';
 import { Icons } from '@/components/icons';
-import type { UserRole } from '@/lib/types';
+import { users } from '@/lib/data';
 
 export default function LoginPage() {
   const router = useRouter();
-  const [role, setRole] = React.useState<UserRole | ''>('');
+  const [email, setEmail] = React.useState('');
+  const [password, setPassword] = React.useState('');
   const [error, setError] = React.useState('');
 
   const handleLogin = () => {
-    if (!role) {
-      setError('Please select a role to continue.');
+    if (!email) {
+      setError('Please enter an email address.');
       return;
     }
+
+    const user = users.find(u => u.email.toLowerCase() === email.toLowerCase());
+
+    if (!user) {
+      setError('No user found with that email address. Please use one of the example emails.');
+      return;
+    }
+
+    // In a real app, you'd also check the password.
+    // For this prototype, we'll just log the user in.
+    
     setError('');
-    const path = `/${role.toLowerCase()}/dashboard`;
+    const path = `/${user.role.toLowerCase()}/dashboard`;
     router.push(path);
   };
 
@@ -32,30 +44,41 @@ export default function LoginPage() {
             <Icons.logo className="h-10 w-10 text-primary" />
           </div>
           <CardTitle className="font-headline text-2xl">MediTrack Pro</CardTitle>
-          <CardDescription>Select a role to sign in to the dashboard</CardDescription>
+          <CardDescription>Enter your credentials to sign in</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="role-select">Select Your Role</Label>
-              <Select onValueChange={(value) => setRole(value as UserRole)} value={role}>
-                <SelectTrigger id="role-select">
-                  <SelectValue placeholder="Choose a role..." />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="Admin">Admin</SelectItem>
-                  <SelectItem value="Doctor">Doctor</SelectItem>
-                  <SelectItem value="Nurse">Nurse</SelectItem>
-                  <SelectItem value="Patient">Patient</SelectItem>
-                  <SelectItem value="Labs">Lab Technician</SelectItem>
-                  <SelectItem value="Insurance">Insurance</SelectItem>
-                </SelectContent>
-              </Select>
+              <Label htmlFor="email">Email</Label>
+              <Input 
+                id="email" 
+                type="email" 
+                placeholder="e.g., e.reed@medtrack.pro"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+              />
+            </div>
+             <div className="space-y-2">
+              <Label htmlFor="password">Password</Label>
+              <Input 
+                id="password" 
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••"
+              />
             </div>
             {error && <p className="text-sm text-destructive">{error}</p>}
             <Button onClick={handleLogin} className="w-full">
               Sign In
             </Button>
+            <div className="text-center text-xs text-muted-foreground pt-2 border-t">
+                <p className="font-bold mb-1">Example Users:</p>
+                <p><span className="font-semibold">Admin:</span> a.carter@medtrack.pro</p>
+                <p><span className="font-semibold">Doctor:</span> e.reed@medtrack.pro</p>
+                <p><span className="font-semibold">Nurse:</span> c.bennett@medtrack.pro</p>
+                <p><span className="font-semibold">Patient:</span> liam.g@example.com</p>
+            </div>
           </div>
         </CardContent>
       </Card>
