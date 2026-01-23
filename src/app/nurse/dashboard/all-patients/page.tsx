@@ -6,8 +6,6 @@ import { ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 export default function AllPatientsPage() {
-  const admittedPatients = patients.filter(p => !p.dischargeDate);
-  
   return (
     <DashboardLayout>
       <div className="space-y-8">
@@ -20,10 +18,10 @@ export default function AllPatientsPage() {
             </Button>
             <h1 className="font-headline text-3xl font-bold tracking-tight">All Patients</h1>
             <p className="text-muted-foreground">
-                View all admitted patients and manage nursing tasks.
+                View all patients and manage nursing tasks.
             </p>
         </div>
-        <NurseStation patients={admittedPatients} />
+        <NurseStation patients={patients} />
       </div>
     </DashboardLayout>
   );

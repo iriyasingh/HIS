@@ -37,7 +37,7 @@ const navItems: Record<UserRole, { href: string; icon: React.ElementType; label:
   ],
   Doctor: [
     { href: '/doctor/dashboard', icon: LayoutDashboard, label: 'My Patients' },
-    { href: '#', icon: Users, label: 'All Patients' },
+    { href: '/doctor/all-patients', icon: Users, label: 'All Patients' },
     { href: '#', icon: BedDouble, label: 'Bed Occupancy' },
   ],
   Nurse: [
