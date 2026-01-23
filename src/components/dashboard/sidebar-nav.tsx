@@ -12,6 +12,7 @@ import {
   HeartPulse,
   LogOut,
   Shield,
+  Baby,
 } from 'lucide-react';
 
 import {
@@ -38,7 +39,10 @@ const navItems: Record<UserRole, { href: string; icon: React.ElementType; label:
   Doctor: [
     { href: '/doctor/dashboard', icon: LayoutDashboard, label: 'My Patients' },
     { href: '/doctor/all-patients', icon: Users, label: 'All Patients' },
-    { href: '#', icon: BedDouble, label: 'Bed Occupancy' },
+    { href: '/doctor/wards/icu', icon: HeartPulse, label: 'ICU Ward' },
+    { href: '/doctor/wards/general', icon: BedDouble, label: 'General Ward' },
+    { href: '/doctor/wards/private', icon: BedDouble, label: 'Private Ward' },
+    { href: '/doctor/wards/maternity', icon: Baby, label: 'Maternity Ward' },
   ],
   Nurse: [
     { href: '/nurse/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
