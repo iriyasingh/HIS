@@ -31,11 +31,19 @@ import type { User, UserRole } from '@/lib/types';
 import { cn } from '@/lib/utils';
 
 const navItems: Record<UserRole, any> = {
-  Admin: [
-    { href: '/admin/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
-    { href: '/admin/staff', icon: Users, label: 'Staff Management' },
-    { href: '/admin/beds', icon: BedDouble, label: 'Bed Management' },
-  ],
+  Admin: {
+    'Management': [
+      { href: '/admin/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
+      { href: '/admin/staff', icon: Users, label: 'Staff Management' },
+      { href: '/admin/beds', icon: BedDouble, label: 'Bed Management' },
+    ],
+    'Wards': [
+      { href: '/doctor/wards/icu', icon: HeartPulse, label: 'ICU Ward' },
+      { href: '/doctor/wards/general', icon: BedDouble, label: 'General Ward' },
+      { href: '/doctor/wards/private', icon: BedDouble, label: 'Private Ward' },
+      { href: '/doctor/wards/maternity', icon: Baby, label: 'Maternity Ward' },
+    ]
+  },
   Doctor: {
     Overview: [
       { href: '/doctor/dashboard', icon: LayoutDashboard, label: 'My Patients' },
@@ -48,10 +56,18 @@ const navItems: Record<UserRole, any> = {
       { href: '/doctor/wards/maternity', icon: Baby, label: 'Maternity Ward' },
     ],
   },
-  Nurse: [
-    { href: '/nurse/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
-    { href: '/nurse/dashboard/all-patients', icon: Users, label: 'All Patients' },
-  ],
+  Nurse: {
+    'Overview': [
+      { href: '/nurse/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
+      { href: '/nurse/dashboard/all-patients', icon: Users, label: 'All Patients' },
+    ],
+    'Wards': [
+      { href: '/doctor/wards/icu', icon: HeartPulse, label: 'ICU Ward' },
+      { href: '/doctor/wards/general', icon: BedDouble, label: 'General Ward' },
+      { href: '/doctor/wards/private', icon: BedDouble, label: 'Private Ward' },
+      { href: '/doctor/wards/maternity', icon: Baby, label: 'Maternity Ward' },
+    ]
+  },
   Patient: [
     { href: '/patient/dashboard', icon: LayoutDashboard, label: 'My Dashboard' },
     { href: '#', icon: FileText, label: 'My Records' },
