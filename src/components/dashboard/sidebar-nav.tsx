@@ -30,20 +30,24 @@ import { Icons } from '@/components/icons';
 import type { User, UserRole } from '@/lib/types';
 import { cn } from '@/lib/utils';
 
-const navItems: Record<UserRole, { href: string; icon: React.ElementType; label: string }[]> = {
+const navItems: Record<UserRole, any> = {
   Admin: [
     { href: '/admin/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
     { href: '/admin/staff', icon: Users, label: 'Staff Management' },
     { href: '/admin/beds', icon: BedDouble, label: 'Bed Management' },
   ],
-  Doctor: [
-    { href: '/doctor/dashboard', icon: LayoutDashboard, label: 'My Patients' },
-    { href: '/doctor/all-patients', icon: Users, label: 'All Patients' },
-    { href: '/doctor/wards/icu', icon: HeartPulse, label: 'ICU Ward' },
-    { href: '/doctor/wards/general', icon: BedDouble, label: 'General Ward' },
-    { href: '/doctor/wards/private', icon: BedDouble, label: 'Private Ward' },
-    { href: '/doctor/wards/maternity', icon: Baby, label: 'Maternity Ward' },
-  ],
+  Doctor: {
+    Overview: [
+      { href: '/doctor/dashboard', icon: LayoutDashboard, label: 'My Patients' },
+      { href: '/doctor/all-patients', icon: Users, label: 'All Patients' },
+    ],
+    Wards: [
+      { href: '/doctor/wards/icu', icon: HeartPulse, label: 'ICU Ward' },
+      { href: '/doctor/wards/general', icon: BedDouble, label: 'General Ward' },
+      { href: '/doctor/wards/private', icon: BedDouble, label: 'Private Ward' },
+      { href: '/doctor/wards/maternity', icon: Baby, label: 'Maternity Ward' },
+    ],
+  },
   Nurse: [
     { href: '/nurse/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
     { href: '/nurse/dashboard/all-patients', icon: Users, label: 'All Patients' },
@@ -65,6 +69,23 @@ export function SidebarNav({ user }: { user: User }) {
   const pathname = usePathname();
   const roleNavItems = navItems[user.role] || [];
 
+  const renderNavItems = (items: { href: string; icon: React.ElementType; label: string }[]) => {
+    return items.map((item) => (
+      <SidebarMenuItem key={item.label}>
+        <Link href={item.href}>
+          <SidebarMenuButton
+            isActive={pathname === item.href}
+            tooltip={item.label}
+          >
+            <item.icon />
+            <span>{item.label}</span>
+          </SidebarMenuButton>
+        </Link>
+      </SidebarMenuItem>
+    ));
+  };
+
+
   return (
     <>
       <SidebarHeader>
@@ -78,24 +99,19 @@ export function SidebarNav({ user }: { user: User }) {
 
       <SidebarContent>
         <SidebarMenu>
-          <SidebarGroup>
-            <SidebarGroupLabel>Navigation</SidebarGroupLabel>
-            {roleNavItems.map((item) => (
-              <SidebarMenuItem key={item.label}>
-                <Link href={item.href}>
-                  <SidebarMenuButton
-                    isActive={pathname === item.href}
-                    tooltip={item.label}
-                  >
-                    <item.icon />
-                    <span>{item.label}</span>
-                  </SidebarMenuButton>
-                </Link>
-
-
-              </SidebarMenuItem>
-            ))}
-          </SidebarGroup>
+          {Array.isArray(roleNavItems) ? (
+            <SidebarGroup>
+              <SidebarGroupLabel>Navigation</SidebarGroupLabel>
+              {renderNavItems(roleNavItems)}
+            </SidebarGroup>
+          ) : (
+            Object.entries(roleNavItems as Record<string, { href: string; icon: React.ElementType; label: string }[]>).map(([groupLabel, items]) => (
+              <SidebarGroup key={groupLabel}>
+                <SidebarGroupLabel>{groupLabel}</SidebarGroupLabel>
+                {renderNavItems(items)}
+              </SidebarGroup>
+            ))
+          )}
         </SidebarMenu>
       </SidebarContent>
 
