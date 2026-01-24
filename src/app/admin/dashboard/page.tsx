@@ -5,9 +5,32 @@ import { AdmissionsTable } from '@/components/dashboard/admin/admissions-table';
 import { AdmissionsChart } from '@/components/dashboard/admin/admissions-chart';
 import { patients, beds, users } from '@/lib/data';
 import { Card } from '@/components/ui/card';
+import { RevenueByDepartment } from '@/components/dashboard/admin/revenue-by-department';
+import type { Bed } from '@/lib/types';
 
 export default function AdminDashboardPage() {
   const admittedPatients = patients.filter(p => !p.dischargeDate);
+
+  const revenueByWard = beds.reduce((acc, bed) => {
+    if (!acc[bed.ward]) {
+      acc[bed.ward] = 0;
+    }
+    return acc;
+  }, {} as Record<Bed['ward'], number>);
+
+  patients.forEach(patient => {
+    if (patient.bedId) {
+      const bed = beds.find(b => b.id === patient.bedId);
+      if (bed && revenueByWard.hasOwnProperty(bed.ward)) {
+        revenueByWard[bed.ward] += patient.billingSummary.total;
+      }
+    }
+  });
+
+  const revenueData = Object.entries(revenueByWard).map(([ward, totalRevenue]) => ({
+    ward,
+    totalRevenue,
+  }));
   
   return (
     <DashboardLayout>
@@ -36,6 +59,9 @@ export default function AdminDashboardPage() {
             </Card>
             <AdmissionsChart />
           </div>
+        </div>
+        <div className="grid grid-cols-1">
+            <RevenueByDepartment revenueData={revenueData} />
         </div>
       </div>
     </DashboardLayout>
