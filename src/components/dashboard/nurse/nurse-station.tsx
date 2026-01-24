@@ -19,7 +19,7 @@ import { format } from 'date-fns';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { useNotifications } from '@/context/notification-provider';
-import { CheckCircle, Beaker, FileText } from 'lucide-react';
+import { CheckCircle, Beaker, FileText, Stethoscope } from 'lucide-react';
 import { useInterval } from 'react-use';
 import { Textarea } from '@/components/ui/textarea';
 
@@ -143,12 +143,31 @@ function PatientChartDialog({ patient: initialPatient }: { patient: Patient }) {
         </DialogHeader>
         <div className="mt-4 overflow-y-auto pr-4">
           <Tabs defaultValue="meds" className="w-full">
-            <TabsList className="grid w-full grid-cols-4">
+            <TabsList className="grid w-full grid-cols-5">
+              <TabsTrigger value="write-up"><Stethoscope className="mr-2 h-4 w-4" />Clinical Info</TabsTrigger>
               <TabsTrigger value="meds">Medication Orders</TabsTrigger>
               <TabsTrigger value="notes">Progress Notes</TabsTrigger>
               <TabsTrigger value="labs">Lab Reports</TabsTrigger>
               <TabsTrigger value="summary"><FileText className="mr-2"/>Discharge</TabsTrigger>
             </TabsList>
+            <TabsContent value="write-up" className="mt-4">
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Clinical Write-up & Treatment Plan</CardTitle>
+                        <CardDescription>This information is provided by the attending physician.</CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                        <div>
+                            <h4 className="font-semibold mb-2">Clinical Write-up</h4>
+                            <div className="text-sm rounded-md border p-4 bg-secondary min-h-[100px] whitespace-pre-wrap">{patient.clinicalWriteUp}</div>
+                        </div>
+                        <div>
+                            <h4 className="font-semibold mb-2">Treatment Plan</h4>
+                            <div className="text-sm rounded-md border p-4 bg-secondary min-h-[60px] whitespace-pre-wrap">{patient.treatmentPlan}</div>
+                        </div>
+                    </CardContent>
+                </Card>
+            </TabsContent>
             <TabsContent value="meds" className="mt-4">
               <div className="space-y-4">
                 <h3 className="font-semibold">Medication Orders</h3>

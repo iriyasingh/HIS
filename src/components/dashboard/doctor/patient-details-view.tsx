@@ -43,6 +43,7 @@ import {
   DialogDescription,
   DialogTrigger,
 } from '@/components/ui/dialog';
+import { useToast } from '@/hooks/use-toast';
 
 function NoteCard({ note }: { note: ClinicalNote }) {
   const author = getUserById(note.authorId) as User;
@@ -98,6 +99,11 @@ export function PatientDetailsView({ patient: initialPatient }: { patient: Patie
   const bed = getBedById(patient.bedId || '');
   const [note, setNote] = React.useState('');
   const { addNotification } = useNotifications();
+  const { toast } = useToast();
+
+  // State for clinical write-up
+  const [clinicalWriteUp, setClinicalWriteUp] = React.useState(initialPatient.clinicalWriteUp);
+  const [treatmentPlan, setTreatmentPlan] = React.useState(initialPatient.treatmentPlan);
   
   // State for new medication form
   const [medName, setMedName] = React.useState('');
@@ -123,6 +129,25 @@ export function PatientDetailsView({ patient: initialPatient }: { patient: Patie
     { label: 'Doctor', value: doctor?.name || 'N/A' },
     { label: 'Bed', value: bed ? `${bed.ward} - ${bed.id.split('-')[1]}` : 'N/A' },
   ];
+
+  const handleUpdateClinicalInfo = () => {
+    const masterPatientRecord = allPatients.find(p => p.id === patient.id);
+    if (masterPatientRecord) {
+      masterPatientRecord.clinicalWriteUp = clinicalWriteUp;
+      masterPatientRecord.treatmentPlan = treatmentPlan;
+      setPatient(JSON.parse(JSON.stringify(masterPatientRecord)));
+
+      addNotification({
+        message: `Clinical write-up updated for ${patient.name}`,
+        patientId: patient.id,
+      });
+
+      toast({
+        title: "Success",
+        description: "Clinical write-up and treatment plan have been updated.",
+      });
+    }
+  };
 
   const handleAddNote = () => {
     if (note.trim()) {
@@ -215,8 +240,15 @@ export function PatientDetailsView({ patient: initialPatient }: { patient: Patie
               <CardTitle>Clinical Write-up & Treatment Plan</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              <Textarea defaultValue={patient.clinicalWriteUp} rows={8} />
-              <Textarea defaultValue={patient.treatmentPlan} rows={4} placeholder="Treatment Plan..."/>
+               <div className="space-y-2">
+                <Label htmlFor="clinical-writeup">Clinical Write-up</Label>
+                <Textarea id="clinical-writeup" value={clinicalWriteUp} onChange={e => setClinicalWriteUp(e.target.value)} rows={8} />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="treatment-plan">Treatment Plan</Label>
+                <Textarea id="treatment-plan" value={treatmentPlan} onChange={e => setTreatmentPlan(e.target.value)} rows={4} placeholder="Treatment Plan..."/>
+              </div>
+              <Button onClick={handleUpdateClinicalInfo}>Update</Button>
             </CardContent>
           </Card>
         </TabsContent>
