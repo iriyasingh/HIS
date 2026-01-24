@@ -19,13 +19,21 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogTrigger,
+} from '@/components/ui/dialog';
 import { Progress } from "@/components/ui/progress";
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Textarea } from '@/components/ui/textarea';
-import type { Patient } from '@/lib/types';
+import type { Patient, LabReport } from '@/lib/types';
 import { getBedById, getDoctorById, getPatientById } from '@/lib/data';
-import { Stethoscope, Pill, FileText, BedDouble, DollarSign, Wand2, Loader2, Info, ClipboardList } from 'lucide-react';
+import { Stethoscope, Pill, FileText, BedDouble, DollarSign, Wand2, Loader2, Info, ClipboardList, Beaker } from 'lucide-react';
 import { useNotifications } from '@/context/notification-provider';
 import { handleGeneratePatientSummary } from '@/app/actions';
 import { format } from 'date-fns';
@@ -47,6 +55,27 @@ function PatientSummarySubmitButton() {
       )}
       Explain My Condition in Simple Terms
     </Button>
+  );
+}
+
+function ReportViewer({ report }: { report: LabReport }) {
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button variant="outline" size="sm">View Report</Button>
+      </DialogTrigger>
+      <DialogContent className="max-w-3xl">
+        <DialogHeader>
+          <DialogTitle>{report.type} Report</DialogTitle>
+          <DialogDescription>
+            Patient: {getPatientById(report.patientId)?.name} | Uploaded: {report.uploadedAt}
+          </DialogDescription>
+        </DialogHeader>
+        <div className="mt-4 max-h-[60vh] overflow-y-auto">
+          <img src={report.fileUrl} alt={`${report.type} report`} className="w-full h-auto rounded-md" data-ai-hint="medical report"/>
+        </div>
+      </DialogContent>
+    </Dialog>
   );
 }
 
@@ -176,6 +205,29 @@ export function PatientPortal({ patient: initialPatient }: { patient: Patient })
               )}
             </TableBody>
           </Table>
+        </CardContent>
+      </Card>
+
+      <Card className="lg:col-span-3">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2"><Beaker /> My Lab Reports</CardTitle>
+        </CardHeader>
+        <CardContent>
+          {patient.labReports.length > 0 ? (
+            <ul className="space-y-2">
+              {patient.labReports.map(report => (
+                <li key={report.id} className="flex items-center justify-between rounded-md border p-3">
+                  <div>
+                    <p className="font-medium">{report.type}</p>
+                    <p className="text-sm text-muted-foreground">Uploaded: {report.uploadedAt}</p>
+                  </div>
+                  <ReportViewer report={report} />
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-center text-muted-foreground py-8">You have no lab reports available.</p>
+          )}
         </CardContent>
       </Card>
 

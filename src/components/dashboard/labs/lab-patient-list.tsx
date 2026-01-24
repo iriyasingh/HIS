@@ -43,7 +43,7 @@ export function LabPatientList({ patients }: { patients: Patient[] }) {
       <CardHeader>
         <CardTitle>Admitted Patients</CardTitle>
         <CardDescription>Select a patient to upload a report.</CardDescription>
-      </CardHeader>
+      </Header>
       <CardContent>
         <Table>
           <TableHeader>

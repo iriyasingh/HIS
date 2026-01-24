@@ -175,7 +175,7 @@ function PatientChartDialog({ patient: initialPatient }: { patient: Patient }) {
               <TabsTrigger value="meds">Medication Orders</TabsTrigger>
               <TabsTrigger value="notes">Progress Notes</TabsTrigger>
               <TabsTrigger value="orders"><ClipboardList className="mr-2 h-4 w-4"/>Orders</TabsTrigger>
-              <TabsTrigger value="labs">Lab Reports</TabsTrigger>
+              <TabsTrigger value="labs"><Beaker className="mr-2 h-4 w-4" />Lab Reports</TabsTrigger>
               <TabsTrigger value="summary"><FileText className="mr-2"/>Discharge</TabsTrigger>
             </TabsList>
             <TabsContent value="write-up" className="mt-4">

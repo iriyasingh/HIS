@@ -77,6 +77,7 @@ export default function LoginPage() {
                 <p><span className="font-semibold">Admin:</span> a.carter@medtrack.pro</p>
                 <p><span className="font-semibold">Doctor:</span> e.reed@medtrack.pro</p>
                 <p><span className="font-semibold">Nurse:</span> c.bennett@medtrack.pro</p>
+                <p><span className="font-semibold">Labs:</span> s.khan@medtrack.pro</p>
                 <p><span className="font-semibold">Pharmacy:</span> f.miller@medtrack.pro</p>
                 <p><span className="font-semibold">Patient:</span> liam.g@example.com</p>
             </div>

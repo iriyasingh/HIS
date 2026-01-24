@@ -1,12 +1,5 @@
 'use client';
 import * as React from 'react';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -47,7 +40,9 @@ export function ReportUploader({ patient }: { patient: Patient }) {
             patientId: patient.id,
             type: reportType as LabReport['type'],
             uploadedAt: new Date().toISOString().split('T')[0],
-            fileUrl: '#' // Mock file URL
+            // In a real app, we'd upload the file and get a URL.
+            // For this prototype, we'll use a placeholder image.
+            fileUrl: `https://picsum.photos/seed/report${Date.now()}/600/800`
         };
         masterPatientRecord.labReports.push(newReport);
 

@@ -72,7 +72,7 @@ const navItems: Record<string, any> = {
   ],
   Labs: [
     { href: '/labs/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
-    { href: '#', icon: FlaskConical, label: 'Upload Report' },
+    { href: '/labs/dashboard', icon: FlaskConical, label: 'Upload Report' },
   ],
   Insurance: [
     { href: '/insurance/dashboard', icon: Shield, label: 'Claims Overview' },
