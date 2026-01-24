@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { useFormState, useFormStatus } from 'react-dom';
 import {
   Card,
   CardContent,
@@ -28,7 +29,7 @@ import {
 import { Badge } from '@/components/ui/badge';
 import type { Patient, ClinicalNote, Medication, User, LabReport } from '@/lib/types';
 import { getBedById, getDoctorById, getUserById, getPatientById, patients as allPatients } from '@/lib/data';
-import { FileText, Stethoscope, Beaker, Pill, MessageSquare, PlusCircle } from 'lucide-react';
+import { FileText, Stethoscope, Beaker, Pill, MessageSquare, PlusCircle, Loader2 } from 'lucide-react';
 import { GenerateDischargeSummary } from './generate-discharge-summary';
 import { Button } from '@/components/ui/button';
 import { format } from 'date-fns';
@@ -43,6 +44,7 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { useToast } from '@/hooks/use-toast';
+import { handleUpdateClinicalInfoAction } from '@/app/actions';
 
 function NoteCard({ note }: { note: ClinicalNote }) {
   const author = getUserById(note.authorId) as User;
@@ -91,6 +93,16 @@ function ReportViewer({ report }: { report: LabReport }) {
   );
 }
 
+function UpdateClinicalInfoButton() {
+  const { pending } = useFormStatus();
+  return (
+    <Button type="submit" disabled={pending}>
+      {pending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+      Update
+    </Button>
+  );
+}
+
 
 export function PatientDetailsView({ patient: initialPatient }: { patient: Patient }) {
   const [patient, setPatient] = React.useState<Patient>(initialPatient);
@@ -100,10 +112,29 @@ export function PatientDetailsView({ patient: initialPatient }: { patient: Patie
   const { addNotification } = useNotifications();
   const { toast } = useToast();
   
-  // State for new medication form
   const [medName, setMedName] = React.useState('');
   const [medDosage, setMedDosage] = React.useState('');
   const [medFrequency, setMedFrequency] = React.useState('');
+
+  const [clinicalInfoState, clinicalInfoFormAction] = useFormState(handleUpdateClinicalInfoAction, { message: null, errors: null });
+  
+  React.useEffect(() => {
+    if (clinicalInfoState.message === 'Clinical info updated successfully.') {
+      toast({
+        title: "Success",
+        description: "Clinical write-up and treatment plan have been updated.",
+      });
+      addNotification({
+        message: `Clinical write-up updated for ${patient.name}`,
+        patientId: patient.id,
+      });
+    }
+  }, [clinicalInfoState, toast, addNotification, patient.name, patient.id]);
+
+  // This effect ensures that if the parent passes a new patient prop, the state updates.
+  React.useEffect(() => {
+    setPatient(initialPatient);
+  }, [initialPatient]);
   
   const infoItems = [
     { label: 'Age', value: patient.age },
@@ -112,25 +143,6 @@ export function PatientDetailsView({ patient: initialPatient }: { patient: Patie
     { label: 'Doctor', value: doctor?.name || 'N/A' },
     { label: 'Bed', value: bed ? `${bed.ward} - ${bed.id.split('-')[1]}` : 'N/A' },
   ];
-
-  const handleUpdateClinicalInfo = () => {
-    const masterPatientRecord = allPatients.find(p => p.id === patient.id);
-    if (masterPatientRecord) {
-      masterPatientRecord.clinicalWriteUp = patient.clinicalWriteUp;
-      masterPatientRecord.treatmentPlan = patient.treatmentPlan;
-      setPatient(JSON.parse(JSON.stringify(masterPatientRecord)));
-
-      addNotification({
-        message: `Clinical write-up updated for ${patient.name}`,
-        patientId: patient.id,
-      });
-
-      toast({
-        title: "Success",
-        description: "Clinical write-up and treatment plan have been updated.",
-      });
-    }
-  };
 
   const handleAddNote = () => {
     if (note.trim()) {
@@ -223,15 +235,21 @@ export function PatientDetailsView({ patient: initialPatient }: { patient: Patie
               <CardTitle>Clinical Write-up & Treatment Plan</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-               <div className="space-y-2">
-                <Label htmlFor="clinical-writeup">Clinical Write-up</Label>
-                <Textarea id="clinical-writeup" value={patient.clinicalWriteUp} onChange={e => setPatient({ ...patient, clinicalWriteUp: e.target.value })} rows={8} />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="treatment-plan">Treatment Plan</Label>
-                <Textarea id="treatment-plan" value={patient.treatmentPlan} onChange={e => setPatient({ ...patient, treatmentPlan: e.target.value })} rows={4} placeholder="Treatment Plan..."/>
-              </div>
-              <Button onClick={handleUpdateClinicalInfo}>Update</Button>
+               <form action={clinicalInfoFormAction} className="space-y-4">
+                <input type="hidden" name="patientId" value={patient.id} />
+                <div className="space-y-2">
+                  <Label htmlFor="clinical-writeup">Clinical Write-up</Label>
+                  <Textarea id="clinical-writeup" name="clinicalWriteUp" value={patient.clinicalWriteUp} onChange={e => setPatient({ ...patient, clinicalWriteUp: e.target.value })} rows={8} />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="treatment-plan">Treatment Plan</Label>
+                  <Textarea id="treatment-plan" name="treatmentPlan" value={patient.treatmentPlan} onChange={e => setPatient({ ...patient, treatmentPlan: e.target.value })} rows={4} placeholder="Treatment Plan..."/>
+                </div>
+                <div className="flex items-center gap-4">
+                    <UpdateClinicalInfoButton />
+                    {clinicalInfoState?.message && <p className="text-sm text-muted-foreground">{clinicalInfoState.message}</p>}
+                </div>
+              </form>
             </CardContent>
           </Card>
         </TabsContent>

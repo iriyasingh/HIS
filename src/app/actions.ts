@@ -123,3 +123,50 @@ export async function handleGeneratePatientSummary(prevState: PatientSummaryStat
     };
   }
 }
+
+const clinicalInfoSchema = z.object({
+  patientId: z.string(),
+  clinicalWriteUp: z.string().min(1, 'Clinical write-up cannot be empty.'),
+  treatmentPlan: z.string().min(1, 'Treatment plan cannot be empty.'),
+});
+
+type ClinicalInfoState = {
+  message?: string | null;
+  errors?: {
+    [key: string]: string[] | undefined;
+  } | null,
+}
+
+export async function handleUpdateClinicalInfoAction(prevState: ClinicalInfoState, formData: FormData) : Promise<ClinicalInfoState> {
+  const inputData = {
+    patientId: formData.get('patientId'),
+    clinicalWriteUp: formData.get('clinicalWriteUp'),
+    treatmentPlan: formData.get('treatmentPlan'),
+  };
+
+  const validatedFields = clinicalInfoSchema.safeParse(inputData);
+
+  if (!validatedFields.success) {
+    return {
+      message: 'Invalid data.',
+      errors: validatedFields.error.flatten().fieldErrors,
+    };
+  }
+
+  try {
+    const masterPatientRecord = patients.find(p => p.id === validatedFields.data.patientId);
+    if (masterPatientRecord) {
+      masterPatientRecord.clinicalWriteUp = validatedFields.data.clinicalWriteUp;
+      masterPatientRecord.treatmentPlan = validatedFields.data.treatmentPlan;
+    } else {
+       return { message: 'Patient not found.' };
+    }
+    
+    return { message: 'Clinical info updated successfully.' };
+  } catch (error) {
+    console.error(error);
+    return {
+      message: 'An error occurred while updating.',
+    };
+  }
+}
