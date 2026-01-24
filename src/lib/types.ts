@@ -71,6 +71,7 @@ export interface Patient {
     isVerified: boolean;
   };
   avatarUrl: string;
+  dischargeSummary?: string;
 }
 
 export interface PharmacyInventoryItem {

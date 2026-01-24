@@ -5,6 +5,7 @@ import {
   type GenerateDischargeSummaryInput,
 } from '@/ai/flows/generate-discharge-summary';
 import { z } from 'zod';
+import { patients } from '@/lib/data';
 
 const actionSchema = z.object({
   patientId: z.string(),
@@ -51,6 +52,13 @@ export async function handleGenerateSummary(prevState: State, formData: FormData
   
   try {
     const result = await generateDischargeSummary(validatedFields.data as GenerateDischargeSummaryInput);
+    
+    // Find the patient in the mock data and update their summary
+    const patientToUpdate = patients.find(p => p.id === validatedFields.data.patientId);
+    if (patientToUpdate) {
+      patientToUpdate.dischargeSummary = result.dischargeSummary;
+    }
+
     return {
       message: 'Summary generated successfully.',
       summary: result.dischargeSummary,

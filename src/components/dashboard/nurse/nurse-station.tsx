@@ -19,7 +19,7 @@ import { format } from 'date-fns';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { useNotifications } from '@/context/notification-provider';
-import { CheckCircle, Beaker } from 'lucide-react';
+import { CheckCircle, Beaker, FileText } from 'lucide-react';
 import { useInterval } from 'react-use';
 import { Textarea } from '@/components/ui/textarea';
 
@@ -143,10 +143,11 @@ function PatientChartDialog({ patient: initialPatient }: { patient: Patient }) {
         </DialogHeader>
         <div className="mt-4 overflow-y-auto pr-4">
           <Tabs defaultValue="meds" className="w-full">
-            <TabsList className="grid w-full grid-cols-3">
+            <TabsList className="grid w-full grid-cols-4">
               <TabsTrigger value="meds">Medication Orders</TabsTrigger>
               <TabsTrigger value="notes">Progress Notes</TabsTrigger>
               <TabsTrigger value="labs">Lab Reports</TabsTrigger>
+              <TabsTrigger value="summary"><FileText className="mr-2"/>Discharge</TabsTrigger>
             </TabsList>
             <TabsContent value="meds" className="mt-4">
               <div className="space-y-4">
@@ -234,6 +235,23 @@ function PatientChartDialog({ patient: initialPatient }: { patient: Patient }) {
                   )}
                 </CardContent>
               </Card>
+            </TabsContent>
+            <TabsContent value="summary" className="mt-4">
+              <div className="space-y-4">
+                <h3 className="font-semibold">Discharge Summary</h3>
+                {patient.dischargeSummary ? (
+                  <Textarea
+                    readOnly
+                    value={patient.dischargeSummary}
+                    className="min-h-[300px] bg-secondary"
+                    rows={15}
+                  />
+                ) : (
+                  <p className="text-center text-muted-foreground py-8">
+                    No discharge summary has been generated for this patient.
+                  </p>
+                )}
+              </div>
             </TabsContent>
           </Tabs>
         </div>
