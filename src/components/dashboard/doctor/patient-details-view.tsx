@@ -27,9 +27,9 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import type { Patient, ClinicalNote, Medication, User, LabReport } from '@/lib/types';
+import type { Patient, ClinicalNote, Medication, User, LabReport, LabOrder, RadiologyOrder } from '@/lib/types';
 import { getBedById, getDoctorById, getUserById, getPatientById, patients as allPatients } from '@/lib/data';
-import { FileText, Stethoscope, Beaker, Pill, MessageSquare, PlusCircle, Loader2, Save } from 'lucide-react';
+import { FileText, Stethoscope, Beaker, Pill, MessageSquare, PlusCircle, Loader2, Save, ClipboardList } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { format } from 'date-fns';
 import { Label } from '@/components/ui/label';
@@ -44,6 +44,13 @@ import {
 } from '@/components/ui/dialog';
 import { useToast } from '@/hooks/use-toast';
 import { handleUpdateClinicalInfoAction, handleUpdateDischargeSummary } from '@/app/actions';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 
 function NoteCard({ note }: { note: ClinicalNote }) {
   const author = getUserById(note.authorId) as User;
@@ -124,6 +131,11 @@ export function PatientDetailsView({ patient: initialPatient }: { patient: Patie
   const [medDosage, setMedDosage] = React.useState('');
   const [medFrequency, setMedFrequency] = React.useState('');
 
+  const [newLabOrderName, setNewLabOrderName] = React.useState('');
+  const [newRadioOrderName, setNewRadioOrderName] = React.useState('');
+  const [newRadioModality, setNewRadioModality] = React.useState<RadiologyOrder['modality'] | ''>('');
+
+
   const [clinicalInfoState, clinicalInfoFormAction] = useFormState(handleUpdateClinicalInfoAction, { message: null, errors: null });
   const [dischargeSummaryState, dischargeSummaryFormAction] = useFormState(handleUpdateDischargeSummary, { message: null, errors: null });
   
@@ -152,8 +164,11 @@ export function PatientDetailsView({ patient: initialPatient }: { patient: Patie
 
   // This effect ensures that if the parent passes a new patient prop, the state updates.
   React.useEffect(() => {
-    setPatient(initialPatient);
-  }, [initialPatient]);
+    const updatedPatient = getPatientById(initialPatient.id);
+    if (updatedPatient) {
+      setPatient(updatedPatient);
+    }
+  }, [initialPatient, clinicalInfoState, dischargeSummaryState]);
   
   const infoItems = [
     { label: 'Age', value: patient.age },
@@ -215,6 +230,48 @@ export function PatientDetailsView({ patient: initialPatient }: { patient: Patie
     }
   };
 
+  const handleAddLabOrder = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (newLabOrderName.trim()) {
+      const newOrder: LabOrder = {
+        id: `lo-${Date.now()}`,
+        testName: newLabOrderName,
+        status: 'ordered',
+        orderTimestamp: new Date().toISOString(),
+        orderedBy: 'user-1', // Mocking current doctor
+      };
+      const masterPatientRecord = allPatients.find(p => p.id === patient.id);
+      if (masterPatientRecord) {
+        masterPatientRecord.labOrders.push(newOrder);
+        setPatient(JSON.parse(JSON.stringify(masterPatientRecord)));
+        addNotification({ message: `New lab order for ${patient.name}: ${newLabOrderName}`, patientId: patient.id });
+        setNewLabOrderName('');
+      }
+    }
+  };
+
+  const handleAddRadiologyOrder = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (newRadioOrderName.trim() && newRadioModality) {
+      const newOrder: RadiologyOrder = {
+        id: `ro-${Date.now()}`,
+        testName: newRadioOrderName,
+        modality: newRadioModality,
+        status: 'ordered',
+        orderTimestamp: new Date().toISOString(),
+        orderedBy: 'user-1', // Mocking current doctor
+      };
+      const masterPatientRecord = allPatients.find(p => p.id === patient.id);
+      if (masterPatientRecord) {
+        masterPatientRecord.radiologyOrders.push(newOrder);
+        setPatient(JSON.parse(JSON.stringify(masterPatientRecord)));
+        addNotification({ message: `New radiology order for ${patient.name}: ${newRadioOrderName}`, patientId: patient.id });
+        setNewRadioOrderName('');
+        setNewRadioModality('');
+      }
+    }
+  };
+
   return (
     <div className="space-y-6">
       <Card>
@@ -241,10 +298,11 @@ export function PatientDetailsView({ patient: initialPatient }: { patient: Patie
       </Card>
       
       <Tabs defaultValue="notes" className="w-full">
-        <TabsList className="grid w-full grid-cols-2 sm:grid-cols-5">
+        <TabsList className="grid w-full grid-cols-2 sm:grid-cols-6">
           <TabsTrigger value="notes"><Stethoscope className="mr-2"/>Clinical Write-up</TabsTrigger>
           <TabsTrigger value="progress"><MessageSquare className="mr-2"/>Progress Notes</TabsTrigger>
           <TabsTrigger value="meds"><Pill className="mr-2"/>Medications</TabsTrigger>
+          <TabsTrigger value="orders"><ClipboardList className="mr-2"/>Orders</TabsTrigger>
           <TabsTrigger value="labs"><Beaker className="mr-2"/>Lab Reports</TabsTrigger>
           <TabsTrigger value="summary"><FileText className="mr-2"/>Discharge</TabsTrigger>
         </TabsList>
@@ -258,11 +316,11 @@ export function PatientDetailsView({ patient: initialPatient }: { patient: Patie
                 <input type="hidden" name="patientId" value={patient.id} />
                 <div className="space-y-2">
                   <Label htmlFor="clinical-writeup">Clinical Write-up</Label>
-                  <Textarea id="clinical-writeup" name="clinicalWriteUp" defaultValue={patient.clinicalWriteUp} onChange={e => setPatient({ ...patient, clinicalWriteUp: e.target.value })} rows={8} />
+                  <Textarea id="clinical-writeup" name="clinicalWriteUp" defaultValue={patient.clinicalWriteUp} rows={8} />
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="treatment-plan">Treatment Plan</Label>
-                  <Textarea id="treatment-plan" name="treatmentPlan" defaultValue={patient.treatmentPlan} onChange={e => setPatient({ ...patient, treatmentPlan: e.target.value })} rows={4} placeholder="Treatment Plan..."/>
+                  <Textarea id="treatment-plan" name="treatmentPlan" defaultValue={patient.treatmentPlan} rows={4} placeholder="Treatment Plan..."/>
                 </div>
                 <div className="flex items-center gap-4">
                     <UpdateClinicalInfoButton />
@@ -346,6 +404,87 @@ export function PatientDetailsView({ patient: initialPatient }: { patient: Patie
                   ))}
                 </TableBody>
               </Table>
+            </CardContent>
+          </Card>
+        </TabsContent>
+        <TabsContent value="orders">
+          <Card>
+            <CardHeader>
+              <CardTitle>Diagnostic Orders</CardTitle>
+              <CardDescription>Order new lab and radiology tests for the patient.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <div className="grid md:grid-cols-2 gap-6">
+                {/* Lab Order Form */}
+                <div className="space-y-4 rounded-lg border bg-card p-4">
+                  <h4 className="font-medium">New Lab Order</h4>
+                  <form onSubmit={handleAddLabOrder} className="space-y-4">
+                    <div>
+                      <Label htmlFor="labTestName">Test Name</Label>
+                      <Input id="labTestName" value={newLabOrderName} onChange={e => setNewLabOrderName(e.target.value)} placeholder="e.g., Complete Blood Count" />
+                    </div>
+                    <Button type="submit" size="sm" className="w-full">
+                      <PlusCircle className="mr-2" />
+                      Order Lab Test
+                    </Button>
+                  </form>
+                </div>
+                {/* Radiology Order Form */}
+                <div className="space-y-4 rounded-lg border bg-card p-4">
+                  <h4 className="font-medium">New Radiology Order</h4>
+                  <form onSubmit={handleAddRadiologyOrder} className="space-y-4">
+                    <div>
+                      <Label htmlFor="radioTestName">Test Name</Label>
+                      <Input id="radioTestName" value={newRadioOrderName} onChange={e => setNewRadioOrderName(e.target.value)} placeholder="e.g., Chest X-Ray, 2 Views" />
+                    </div>
+                    <div>
+                      <Label htmlFor="radioModality">Modality</Label>
+                      <Select onValueChange={(value) => setNewRadioModality(value as RadiologyOrder['modality'])} value={newRadioModality}>
+                          <SelectTrigger id="radioModality">
+                            <SelectValue placeholder="Select modality..." />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="X-Ray">X-Ray</SelectItem>
+                            <SelectItem value="CT">CT Scan</SelectItem>
+                            <SelectItem value="MRI">MRI</SelectItem>
+                            <SelectItem value="Ultrasound">Ultrasound</SelectItem>
+                          </SelectContent>
+                      </Select>
+                    </div>
+                    <Button type="submit" size="sm" className="w-full">
+                      <PlusCircle className="mr-2" />
+                      Order Radiology Test
+                    </Button>
+                  </form>
+                </div>
+              </div>
+
+              {/* Existing Orders */}
+              <div className="space-y-4">
+                <h4 className="font-medium text-lg">Existing Orders</h4>
+                <div>
+                  <h5 className="font-semibold mb-2">Lab Orders</h5>
+                  <Table>
+                    <TableHeader><TableRow><TableHead>Test</TableHead><TableHead>Ordered On</TableHead><TableHead>Status</TableHead></TableRow></TableHeader>
+                    <TableBody>
+                      {patient.labOrders.length > 0 ? patient.labOrders.map(order => (
+                        <TableRow key={order.id}><TableCell>{order.testName}</TableCell><TableCell>{format(new Date(order.orderTimestamp), 'PPpp')}</TableCell><TableCell><Badge variant="secondary">{order.status}</Badge></TableCell></TableRow>
+                      )) : <TableRow><TableCell colSpan={3} className="text-center">No lab orders.</TableCell></TableRow>}
+                    </TableBody>
+                  </Table>
+                </div>
+                <div>
+                  <h5 className="font-semibold mb-2">Radiology Orders</h5>
+                  <Table>
+                    <TableHeader><TableRow><TableHead>Test</TableHead><TableHead>Modality</TableHead><TableHead>Ordered On</TableHead><TableHead>Status</TableHead></TableRow></TableHeader>
+                    <TableBody>
+                      {patient.radiologyOrders.length > 0 ? patient.radiologyOrders.map(order => (
+                        <TableRow key={order.id}><TableCell>{order.testName}</TableCell><TableCell>{order.modality}</TableCell><TableCell>{format(new Date(order.orderTimestamp), 'PPpp')}</TableCell><TableCell><Badge variant="secondary">{order.status}</Badge></TableCell></TableRow>
+                      )) : <TableRow><TableCell colSpan={4} className="text-center">No radiology orders.</TableCell></TableRow>}
+                    </TableBody>
+                  </Table>
+                </div>
+              </div>
             </CardContent>
           </Card>
         </TabsContent>

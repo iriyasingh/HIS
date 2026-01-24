@@ -21,12 +21,14 @@ import {
 } from '@/components/ui/table';
 import { Progress } from "@/components/ui/progress";
 import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
 import { Textarea } from '@/components/ui/textarea';
 import type { Patient } from '@/lib/types';
 import { getBedById, getDoctorById, getPatientById } from '@/lib/data';
-import { Stethoscope, Pill, FileText, BedDouble, DollarSign, Wand2, Loader2, Info } from 'lucide-react';
+import { Stethoscope, Pill, FileText, BedDouble, DollarSign, Wand2, Loader2, Info, ClipboardList } from 'lucide-react';
 import { useNotifications } from '@/context/notification-provider';
 import { handleGeneratePatientSummary } from '@/app/actions';
+import { format } from 'date-fns';
 
 const initialState = {
   message: null,
@@ -62,6 +64,11 @@ export function PatientPortal({ patient: initialPatient }: { patient: Patient })
       setPatient(JSON.parse(JSON.stringify(freshPatientData)));
     }
   }, 1000);
+
+  const allOrders = [
+    ...patient.labOrders.map(o => ({ ...o, type: 'Lab' })),
+    ...patient.radiologyOrders.map(o => ({ ...o, type: 'Radiology' })),
+  ].sort((a, b) => new Date(b.orderTimestamp).getTime() - new Date(a.orderTimestamp).getTime());
 
 
   return (
@@ -137,6 +144,38 @@ export function PatientPortal({ patient: initialPatient }: { patient: Patient })
                 />
               </div>
             )}
+        </CardContent>
+      </Card>
+
+      <Card className="lg:col-span-3">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2"><ClipboardList /> My Tests & Orders</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Test Name</TableHead>
+                <TableHead>Type</TableHead>
+                <TableHead>Order Date</TableHead>
+                <TableHead>Status</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {allOrders.length > 0 ? allOrders.map(order => (
+                <TableRow key={order.id}>
+                  <TableCell className="font-medium">{order.testName}</TableCell>
+                  <TableCell>{order.type}</TableCell>
+                  <TableCell>{format(new Date(order.orderTimestamp), 'PPP')}</TableCell>
+                  <TableCell><Badge variant="secondary">{order.status}</Badge></TableCell>
+                </TableRow>
+              )) : (
+                <TableRow>
+                  <TableCell colSpan={4} className="text-center h-24">You have no pending or completed test orders.</TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
         </CardContent>
       </Card>
 

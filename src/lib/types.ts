@@ -43,6 +43,25 @@ export interface ClinicalNote {
   createdAt: string;
 }
 
+export interface LabOrder {
+  id: string;
+  testName: string;
+  status: 'ordered' | 'sample_collected' | 'in_progress' | 'results_ready' | 'approved';
+  orderTimestamp: string;
+  orderedBy: string; // userId
+  resultValue?: string;
+}
+
+export interface RadiologyOrder {
+  id:string;
+  testName: string;
+  modality: 'X-Ray' | 'CT' | 'MRI' | 'Ultrasound';
+  status: 'ordered' | 'scheduled' | 'completed' | 'report_ready';
+  orderTimestamp: string;
+  orderedBy: string; // userId
+  reportUrl?: string;
+}
+
 export interface Patient {
   id: string;
   name: string;
@@ -58,6 +77,8 @@ export interface Patient {
   medications: Medication[];
   labReports: LabReport[];
   notes: ClinicalNote[];
+  labOrders: LabOrder[];
+  radiologyOrders: RadiologyOrder[];
   billingSummary: {
     total: number;
     paid: number;

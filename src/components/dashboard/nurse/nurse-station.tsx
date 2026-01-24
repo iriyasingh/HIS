@@ -20,7 +20,7 @@ import { format } from 'date-fns';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { useNotifications } from '@/context/notification-provider';
-import { CheckCircle, Beaker, FileText, Stethoscope, Loader2, Save } from 'lucide-react';
+import { CheckCircle, Beaker, FileText, Stethoscope, Loader2, Save, ClipboardList } from 'lucide-react';
 import { useInterval } from 'react-use';
 import { Textarea } from '@/components/ui/textarea';
 import { handleUpdateDischargeSummary } from '@/app/actions';
@@ -170,10 +170,11 @@ function PatientChartDialog({ patient: initialPatient }: { patient: Patient }) {
         </DialogHeader>
         <div className="mt-4 overflow-y-auto pr-4">
           <Tabs defaultValue="meds" className="w-full">
-            <TabsList className="grid w-full grid-cols-5">
+            <TabsList className="grid w-full grid-cols-6">
               <TabsTrigger value="write-up"><Stethoscope className="mr-2 h-4 w-4" />Clinical Info</TabsTrigger>
               <TabsTrigger value="meds">Medication Orders</TabsTrigger>
               <TabsTrigger value="notes">Progress Notes</TabsTrigger>
+              <TabsTrigger value="orders"><ClipboardList className="mr-2 h-4 w-4"/>Orders</TabsTrigger>
               <TabsTrigger value="labs">Lab Reports</TabsTrigger>
               <TabsTrigger value="summary"><FileText className="mr-2"/>Discharge</TabsTrigger>
             </TabsList>
@@ -259,6 +260,38 @@ function PatientChartDialog({ patient: initialPatient }: { patient: Patient }) {
                     )}
                   </div>
                 </div>
+            </TabsContent>
+            <TabsContent value="orders" className="mt-4">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Diagnostic Orders</CardTitle>
+                  <CardDescription>Review of all diagnostic tests ordered by the physician.</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div>
+                    <h5 className="font-semibold mb-2">Lab Orders</h5>
+                    <Table>
+                      <TableHeader><TableRow><TableHead>Test</TableHead><TableHead>Ordered On</TableHead><TableHead>Status</TableHead></TableRow></TableHeader>
+                      <TableBody>
+                        {patient.labOrders.length > 0 ? patient.labOrders.map(order => (
+                          <TableRow key={order.id}><TableCell>{order.testName}</TableCell><TableCell>{format(new Date(order.orderTimestamp), 'PPpp')}</TableCell><TableCell><Badge variant="secondary">{order.status}</Badge></TableCell></TableRow>
+                        )) : <TableRow><TableCell colSpan={3} className="text-center">No lab orders.</TableCell></TableRow>}
+                      </TableBody>
+                    </Table>
+                  </div>
+                  <div>
+                    <h5 className="font-semibold mb-2">Radiology Orders</h5>
+                    <Table>
+                      <TableHeader><TableRow><TableHead>Test</TableHead><TableHead>Modality</TableHead><TableHead>Ordered On</TableHead><TableHead>Status</TableHead></TableRow></TableHeader>
+                      <TableBody>
+                        {patient.radiologyOrders.length > 0 ? patient.radiologyOrders.map(order => (
+                          <TableRow key={order.id}><TableCell>{order.testName}</TableCell><TableCell>{order.modality}</TableCell><TableCell>{format(new Date(order.orderTimestamp), 'PPpp')}</TableCell><TableCell><Badge variant="secondary">{order.status}</Badge></TableCell></TableRow>
+                        )) : <TableRow><TableCell colSpan={4} className="text-center">No radiology orders.</TableCell></TableRow>}
+                      </TableBody>
+                    </Table>
+                  </div>
+                </CardContent>
+              </Card>
             </TabsContent>
              <TabsContent value="labs">
               <Card>
