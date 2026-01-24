@@ -15,7 +15,7 @@ export default function RegistrationDashboardPage() {
             Register a new patient in the Drishya360 system.
           </p>
         </div>
-        <PatientRegistrationForm doctors={doctors} availableBeds={availableBeds} redirectPath="/registration/dashboard" />
+        <PatientRegistrationForm doctors={doctors} availableBeds={availableBeds} />
       </div>
     </DashboardLayout>
   );

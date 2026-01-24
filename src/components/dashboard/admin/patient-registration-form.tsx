@@ -17,6 +17,7 @@ const initialState = {
   message: null,
   errors: null,
   success: false,
+  newPatientId: undefined,
 };
 
 function SubmitButton() {
@@ -29,18 +30,18 @@ function SubmitButton() {
   );
 }
 
-export function PatientRegistrationForm({ doctors, availableBeds, redirectPath }: { doctors: User[], availableBeds: Bed[], redirectPath: string }) {
+export function PatientRegistrationForm({ doctors, availableBeds }: { doctors: User[], availableBeds: Bed[] }) {
   const [state, formAction] = useFormState(handleRegisterPatient, initialState);
   const { toast } = useToast();
   const router = useRouter();
 
   React.useEffect(() => {
-    if (state?.success) {
+    if (state?.success && state.newPatientId) {
       toast({
         title: 'Registration Successful',
         description: state.message,
       });
-      router.push(redirectPath);
+      router.push(`/doctor/patients/${state.newPatientId}`);
     } else if (state?.message && state.errors) {
       toast({
         variant: 'destructive',
@@ -48,7 +49,7 @@ export function PatientRegistrationForm({ doctors, availableBeds, redirectPath }
         description: state.message,
       });
     }
-  }, [state, toast, router, redirectPath]);
+  }, [state, toast, router]);
 
   return (
     <Card className="max-w-2xl mx-auto">

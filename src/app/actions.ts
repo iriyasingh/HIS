@@ -166,6 +166,7 @@ type RegisterPatientState = {
     [key: string]: string[] | undefined;
   } | null,
   success?: boolean;
+  newPatientId?: string;
 }
 
 export async function handleRegisterPatient(prevState: RegisterPatientState, formData: FormData): Promise<RegisterPatientState> {
@@ -188,7 +189,6 @@ export async function handleRegisterPatient(prevState: RegisterPatientState, for
   try {
     const { name, age, gender, diagnosis, assignedDoctorId, bedId } = validatedFields.data;
 
-    // Automatically generate a unique patient ID (UHID)
     const newPatientId = `patient-${Date.now()}`;
 
     const newPatient: Patient = {
@@ -212,10 +212,8 @@ export async function handleRegisterPatient(prevState: RegisterPatientState, for
       avatarUrl: `https://picsum.photos/seed/${newPatientId}/100/100`,
     };
 
-    // Add new patient to the mock database
     patients.push(newPatient);
 
-    // If a bed was assigned, update its status to 'occupied'
     if (bedId) {
       const bed = beds.find(b => b.id === bedId);
       if (bed) {
@@ -224,15 +222,16 @@ export async function handleRegisterPatient(prevState: RegisterPatientState, for
       }
     }
 
-    // Revalidate paths to show the new data
     revalidatePath('/admin/dashboard');
     revalidatePath('/admin/beds');
     revalidatePath('/doctor/dashboard');
     revalidatePath('/doctor/all-patients');
+    revalidatePath(`/doctor/patients/${newPatientId}`);
     revalidatePath('/nurse/dashboard/all-patients');
     revalidatePath('/registration/dashboard');
     revalidatePath('/registration/beds');
 
+    return { message: 'Patient registered successfully.', success: true, errors: null, newPatientId };
   } catch (error) {
     console.error(error);
     return {
@@ -240,6 +239,4 @@ export async function handleRegisterPatient(prevState: RegisterPatientState, for
       errors: null,
     };
   }
-  
-  return { message: 'Patient registered successfully.', success: true, errors: null };
 }
