@@ -10,7 +10,7 @@ export interface User {
 
 export interface Bed {
   id: string;
-  ward: 'ICU' | 'General' | 'Private' | 'Maternity';
+  ward: 'ICU' | 'General' | 'Private';
   floor: number;
   status: 'available' | 'occupied' | 'maintenance';
   patientId?: string;

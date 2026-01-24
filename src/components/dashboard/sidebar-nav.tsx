@@ -41,7 +41,6 @@ const navItems: Record<string, any> = {
       { href: '/doctor/wards/icu', icon: HeartPulse, label: 'ICU Ward' },
       { href: '/doctor/wards/general', icon: BedDouble, label: 'General Ward' },
       { href: '/doctor/wards/private', icon: BedDouble, label: 'Private Ward' },
-      { href: '/doctor/wards/maternity', icon: Baby, label: 'Maternity Ward' },
     ]
   },
   Doctor: {
@@ -53,7 +52,6 @@ const navItems: Record<string, any> = {
       { href: '/doctor/wards/icu', icon: HeartPulse, label: 'ICU Ward' },
       { href: '/doctor/wards/general', icon: BedDouble, label: 'General Ward' },
       { href: '/doctor/wards/private', icon: BedDouble, label: 'Private Ward' },
-      { href: '/doctor/wards/maternity', icon: Baby, label: 'Maternity Ward' },
     ],
   },
   Nurse: {
@@ -65,7 +63,6 @@ const navItems: Record<string, any> = {
       { href: '/doctor/wards/icu', icon: HeartPulse, label: 'ICU Ward' },
       { href: '/doctor/wards/general', icon: BedDouble, label: 'General Ward' },
       { href: '/doctor/wards/private', icon: BedDouble, label: 'Private Ward' },
-      { href: '/doctor/wards/maternity', icon: Baby, label: 'Maternity Ward' },
     ]
   },
   Patient: [

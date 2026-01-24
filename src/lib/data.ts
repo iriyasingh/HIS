@@ -26,8 +26,6 @@ export const beds: Bed[] = [
   { id: 'bed-301', ward: 'Private', floor: 3, status: 'occupied', patientId: 'patient-4' },
   { id: 'bed-302', ward: 'Private', floor: 3, status: 'available' },
   { id: 'bed-303', ward: 'Private', floor: 3, status: 'occupied', patientId: 'patient-7' },
-  { id: 'bed-401', ward: 'Maternity', floor: 4, status: 'available' },
-  { id: 'bed-402', ward: 'Maternity', floor: 4, status: 'occupied', patientId: 'patient-8' },
 ];
 
 export const patients: Patient[] = [
@@ -181,24 +179,6 @@ export const patients: Patient[] = [
     billingSummary: { total: 1500, paid: 0, due: 1500 },
     insurance: { provider: 'Blue Cross', policyNumber: 'BC23456', planName: 'HMO Silver', groupNumber: 'GRP-415', isVerified: true },
     avatarUrl: 'https://picsum.photos/seed/p_avatar7/100/100',
-  },
-  {
-    id: 'patient-8',
-    name: 'Jessica Woods',
-    age: 29,
-    gender: 'Female',
-    admissionDate: '2024-07-24',
-    diagnosis: 'Term Labor',
-    treatmentPlan: 'Monitoring, await spontaneous delivery.',
-    clinicalWriteUp: 'G1P0 at 39 weeks, admitted in active labor. Fetal monitoring is reassuring. Patient is coping well with contractions.',
-    assignedDoctorId: 'user-8',
-    bedId: 'bed-402',
-    medications: [],
-    labReports: [],
-    notes: [],
-    billingSummary: { total: 6000, paid: 1000, due: 5000 },
-    insurance: { provider: 'HealthGuard', policyNumber: 'HG78901', planName: 'Maternity Plus', groupNumber: 'GRP-617', isVerified: true },
-    avatarUrl: 'https://picsum.photos/seed/p_avatar8/100/100',
   },
 ];
 
