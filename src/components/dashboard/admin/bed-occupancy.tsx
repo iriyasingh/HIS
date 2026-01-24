@@ -3,6 +3,7 @@ import { PieChart, Pie, Cell, Tooltip, Legend, ResponsiveContainer } from 'recha
 import { CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Separator } from '@/components/ui/separator';
 import type { Bed } from "@/lib/types";
+import { Progress } from "@/components/ui/progress";
 
 const COLORS = {
   occupied: '#ef4444', // red-500
@@ -58,28 +59,30 @@ export function BedOccupancy({ beds }: { beds: Bed[] }) {
           </ResponsiveContainer>
         </div>
         <Separator />
-        <div className="space-y-3">
+        <div className="space-y-4">
             <h4 className="font-medium text-sm">Occupancy by Ward</h4>
             {Object.entries(wardData).map(([ward, stats]) => (
-                <div key={ward} className="border-t pt-3 first:border-t-0 first:pt-0">
-                    <p className="font-semibold">{ward}</p>
-                    <div className="flex justify-between text-sm text-muted-foreground">
-                        <span>Occupied Beds:</span>
-                        <span className="font-medium text-foreground">{stats.occupied}</span>
+                <div key={ward} className="space-y-2 border-t pt-3 first:border-t-0 first:pt-0">
+                    <div className="flex justify-between items-center text-sm">
+                        <span className="font-semibold">{ward}</span>
+                        <span className="text-muted-foreground font-medium">{stats.occupied} / {stats.total} Occupied</span>
                     </div>
-                    <div className="flex justify-between text-sm text-muted-foreground">
-                        <span>Vacant Beds:</span>
-                        <span className="font-medium text-foreground">{stats.available}</span>
-                    </div>
-                    {stats.maintenance > 0 && (
-                        <div className="flex justify-between text-sm text-muted-foreground">
-                            <span>Maintenance:</span>
-                            <span className="font-medium text-foreground">{stats.maintenance}</span>
+                    <Progress value={(stats.occupied / stats.total) * 100} className="h-2 [&>div]:bg-destructive" />
+                     <div className="flex flex-wrap justify-start items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
+                        <div className="flex items-center gap-1.5">
+                            <span className="h-2 w-2 rounded-full bg-destructive" />
+                            <span>Occupied: {stats.occupied}</span>
                         </div>
-                    )}
-                    <div className="flex justify-between text-sm font-semibold mt-1">
-                        <span>Total:</span>
-                        <span>{stats.total}</span>
+                        <div className="flex items-center gap-1.5">
+                           <span className="h-2 w-2 rounded-full bg-green-500" />
+                           <span>Available: {stats.available}</span>
+                        </div>
+                        {stats.maintenance > 0 && (
+                            <div className="flex items-center gap-1.5">
+                                <span className="h-2 w-2 rounded-full bg-orange-500" />
+                                <span>Maintenance: {stats.maintenance}</span>
+                            </div>
+                        )}
                     </div>
                 </div>
             ))}
