@@ -227,6 +227,7 @@ export async function handleRegisterPatient(prevState: RegisterPatientState, for
     revalidatePath('/doctor/dashboard');
     revalidatePath('/doctor/all-patients');
     revalidatePath(`/doctor/patients/${newPatientId}`);
+    revalidatePath('/nurse/dashboard');
     revalidatePath('/nurse/dashboard/all-patients');
     revalidatePath('/registration/dashboard');
     revalidatePath('/registration/beds');
