@@ -33,31 +33,30 @@ const DepartmentDashboard = ({ department, patients, beds, users }: { department
         }).format(value);
     };
 
-    const admissionsLast7Days = Array(7).fill(0).map((_, i) => {
+    const admissionsLast30Days = Array(30).fill(0).map((_, i) => {
         const d = new Date();
         d.setDate(d.getDate() - i);
         return { date: d.toISOString().split('T')[0], count: 0 };
     }).reverse();
 
-    const dayNameMapping = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-
-    admittedPatients.forEach(p => {
+    departmentPatients.forEach(p => {
         const admissionDate = new Date(p.admissionDate);
-        const sevenDaysAgo = new Date();
-        sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
-        if (admissionDate >= sevenDaysAgo) {
+        const thirtyDaysAgo = new Date();
+        thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+        if (admissionDate >= thirtyDaysAgo) {
             const dateString = p.admissionDate;
-            const matchingDay = admissionsLast7Days.find(d => d.date === dateString);
+            const matchingDay = admissionsLast30Days.find(d => d.date === dateString);
             if (matchingDay) {
                 matchingDay.count++;
             }
         }
     });
-     const dynamicAdmissionsChartData = admissionsLast7Days.map(d => {
+
+    const dynamicAdmissionsChartData = admissionsLast30Days.map(d => {
         const date = new Date(d.date);
         const adjustedDate = new Date(date.valueOf() + date.getTimezoneOffset() * 60 * 1000);
         return {
-            day: dayNameMapping[adjustedDate.getDay()],
+            day: adjustedDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
             admissions: d.count
         };
     });

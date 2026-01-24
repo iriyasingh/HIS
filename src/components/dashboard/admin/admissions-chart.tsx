@@ -30,9 +30,9 @@ export function AdmissionsChart({ data }: { data: { day: string; admissions: num
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Admissions This Week</CardTitle>
+        <CardTitle>Admissions This Month</CardTitle>
         <CardDescription>
-          {totalAdmissions} patient admissions in the last 7 days.
+          {totalAdmissions} patient admissions in the last 30 days.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -51,7 +51,7 @@ export function AdmissionsChart({ data }: { data: { day: string; admissions: num
               tickLine={false}
               axisLine={false}
               tickMargin={8}
-              tickFormatter={(value) => value.slice(0, 3)}
+              tickFormatter={(value) => value.split(' ')[1]}
             />
             <ChartTooltip
               cursor={false}
@@ -79,7 +79,7 @@ export function AdmissionsChart({ data }: { data: { day: string; admissions: num
               Trending up by 5.2% this month <TrendingUp className="h-4 w-4" />
             </div>
             <div className="flex items-center gap-2 leading-none text-muted-foreground">
-              January - July 2024
+              Showing data for the last 30 days
             </div>
           </div>
         </div>
