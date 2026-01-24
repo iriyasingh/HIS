@@ -4,6 +4,7 @@ import { Toaster } from '@/components/ui/toaster';
 import Template from './template';
 import { NotificationProvider } from '@/context/notification-provider';
 import { FirebaseClientProvider } from '@/firebase/client-provider';
+import { ThemeProvider } from '@/components/theme-provider';
 
 export const metadata: Metadata = {
   title: 'Drishya360',
@@ -23,12 +24,19 @@ export default function RootLayout({
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
       </head>
       <body className="font-body antialiased">
-        <NotificationProvider>
-          <FirebaseClientProvider>
-            <Template>{children}</Template>
-          </FirebaseClientProvider>
-          <Toaster />
-        </NotificationProvider>
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="system"
+          enableSystem
+          disableTransitionOnChange
+        >
+          <NotificationProvider>
+            <FirebaseClientProvider>
+              <Template>{children}</Template>
+            </FirebaseClientProvider>
+            <Toaster />
+          </NotificationProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

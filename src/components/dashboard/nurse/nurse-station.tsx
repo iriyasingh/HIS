@@ -22,7 +22,6 @@ import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { useNotifications } from '@/context/notification-provider';
 import { CheckCircle, Beaker, FileText, Stethoscope, Loader2, Save, ClipboardList, HeartPulse as VitalsIcon, Search } from 'lucide-react';
-import { useInterval } from 'react-use';
 import { Textarea } from '@/components/ui/textarea';
 import { handleUpdateDischargeSummary } from '@/app/actions';
 import { useToast } from '@/hooks/use-toast';
@@ -101,14 +100,19 @@ function PatientChartDialog({ patient: initialPatient }: { patient: Patient }) {
   const [oxygenSaturation, setOxygenSaturation] = React.useState('');
 
   // Poll for updates when the dialog is open
-  useInterval(() => {
-    if (isOpen) {
+  React.useEffect(() => {
+    if (!isOpen) {
+      return;
+    }
+    const interval = setInterval(() => {
       const freshPatientData = getPatientById(initialPatient.id);
       if (freshPatientData && JSON.stringify(patient) !== JSON.stringify(freshPatientData)) {
         setPatient(JSON.parse(JSON.stringify(freshPatientData)));
       }
-    }
-  }, 1000);
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, [isOpen, initialPatient.id, patient]);
 
   React.useEffect(() => {
     if (dischargeSummaryState.message === 'Discharge summary updated successfully.') {

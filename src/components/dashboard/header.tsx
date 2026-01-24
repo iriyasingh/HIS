@@ -20,6 +20,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import type { User } from '@/lib/types';
+import { ThemeToggle } from '../theme-toggle';
 
 
 export function DashboardHeader({ user }: { user: User }) {
@@ -33,6 +34,8 @@ export function DashboardHeader({ user }: { user: User }) {
       <div className="flex-1">
         {/* Can add breadcrumbs or page title here */}
       </div>
+
+      <ThemeToggle />
 
       <DropdownMenu>
         <DropdownMenuTrigger asChild>

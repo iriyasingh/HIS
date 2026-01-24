@@ -33,7 +33,6 @@ import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import type { Patient, Medication, PharmacyInventoryItem } from '@/lib/types';
 import { getDoctorById, pharmacyInventory, patients as allPatients } from '@/lib/data';
-import { useInterval } from 'react-use';
 import { Search } from 'lucide-react';
 
 interface PendingPrescription extends Medication {

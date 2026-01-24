@@ -1,7 +1,7 @@
+
 'use client';
 
 import * as React from 'react';
-import { useInterval } from 'react-use';
 import { useFormStatus } from 'react-dom';
 import {
   Card,
@@ -129,12 +129,16 @@ export function PatientPortal({ patient: initialPatient }: { patient: Patient })
   const doctor = getDoctorById(patient.assignedDoctorId);
   const bed = getBedById(patient.bedId || '');
 
-  useInterval(() => {
-    const freshPatientData = getPatientById(initialPatient.id);
-    if (freshPatientData && JSON.stringify(patient) !== JSON.stringify(freshPatientData)) {
-      setPatient(JSON.parse(JSON.stringify(freshPatientData)));
-    }
-  }, 1000);
+  React.useEffect(() => {
+    const interval = setInterval(() => {
+        const freshPatientData = getPatientById(initialPatient.id);
+        if (freshPatientData && JSON.stringify(patient) !== JSON.stringify(freshPatientData)) {
+            setPatient(JSON.parse(JSON.stringify(freshPatientData)));
+        }
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, [initialPatient.id, patient]);
 
   const allOrders = [
     ...patient.labOrders.map(o => ({ ...o, type: 'Lab' })),
