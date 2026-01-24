@@ -34,7 +34,6 @@ import { Button } from '@/components/ui/button';
 import { format } from 'date-fns';
 import { Label } from '@/components/ui/label';
 import { useNotifications } from '@/context/notification-provider';
-import { useInterval } from 'react-use';
 import {
   Dialog,
   DialogContent,
@@ -100,28 +99,12 @@ export function PatientDetailsView({ patient: initialPatient }: { patient: Patie
   const [note, setNote] = React.useState('');
   const { addNotification } = useNotifications();
   const { toast } = useToast();
-
-  // State for clinical write-up
-  const [clinicalWriteUp, setClinicalWriteUp] = React.useState(initialPatient.clinicalWriteUp);
-  const [treatmentPlan, setTreatmentPlan] = React.useState(initialPatient.treatmentPlan);
   
   // State for new medication form
   const [medName, setMedName] = React.useState('');
   const [medDosage, setMedDosage] = React.useState('');
   const [medFrequency, setMedFrequency] = React.useState('');
   
-  // This is a workaround for the prototype to ensure data stays in sync
-  // In a real app, you would use a proper state management library or WebSockets
-  useInterval(() => {
-    const freshPatientData = getPatientById(initialPatient.id);
-    if (freshPatientData) {
-        if (JSON.stringify(patient) !== JSON.stringify(freshPatientData)) {
-            setPatient(JSON.parse(JSON.stringify(freshPatientData)));
-        }
-    }
-  }, 1000);
-
-
   const infoItems = [
     { label: 'Age', value: patient.age },
     { label: 'Gender', value: patient.gender },
@@ -133,8 +116,8 @@ export function PatientDetailsView({ patient: initialPatient }: { patient: Patie
   const handleUpdateClinicalInfo = () => {
     const masterPatientRecord = allPatients.find(p => p.id === patient.id);
     if (masterPatientRecord) {
-      masterPatientRecord.clinicalWriteUp = clinicalWriteUp;
-      masterPatientRecord.treatmentPlan = treatmentPlan;
+      masterPatientRecord.clinicalWriteUp = patient.clinicalWriteUp;
+      masterPatientRecord.treatmentPlan = patient.treatmentPlan;
       setPatient(JSON.parse(JSON.stringify(masterPatientRecord)));
 
       addNotification({
@@ -242,11 +225,11 @@ export function PatientDetailsView({ patient: initialPatient }: { patient: Patie
             <CardContent className="space-y-4">
                <div className="space-y-2">
                 <Label htmlFor="clinical-writeup">Clinical Write-up</Label>
-                <Textarea id="clinical-writeup" value={clinicalWriteUp} onChange={e => setClinicalWriteUp(e.target.value)} rows={8} />
+                <Textarea id="clinical-writeup" value={patient.clinicalWriteUp} onChange={e => setPatient({ ...patient, clinicalWriteUp: e.target.value })} rows={8} />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="treatment-plan">Treatment Plan</Label>
-                <Textarea id="treatment-plan" value={treatmentPlan} onChange={e => setTreatmentPlan(e.target.value)} rows={4} placeholder="Treatment Plan..."/>
+                <Textarea id="treatment-plan" value={patient.treatmentPlan} onChange={e => setPatient({ ...patient, treatmentPlan: e.target.value })} rows={4} placeholder="Treatment Plan..."/>
               </div>
               <Button onClick={handleUpdateClinicalInfo}>Update</Button>
             </CardContent>
