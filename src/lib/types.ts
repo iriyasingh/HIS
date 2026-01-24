@@ -10,7 +10,7 @@ export interface User {
 
 export interface Bed {
   id: string;
-  ward: 'ICU' | 'General' | 'Private';
+  ward: 'ICU' | 'General' | 'Private' | 'Maternity';
   floor: number;
   status: 'available' | 'occupied' | 'maintenance';
   patientId?: string;
@@ -105,4 +105,18 @@ export interface PharmacyInventoryItem {
   expiryDate: string; // YYYY-MM-DD
   quantity: number;
   supplier: string;
+}
+
+export interface ShiftHandoverPatientNote {
+  patientId: string;
+  note: string;
+}
+
+export interface ShiftHandover {
+  id: string;
+  timestamp: string;
+  fromNurseId: string;
+  toNurseId: string;
+  ward: string;
+  patientNotes: ShiftHandoverPatientNote[];
 }

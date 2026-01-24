@@ -14,6 +14,7 @@ import {
   Shield,
   UserPlus,
   Package,
+  Handshake,
 } from 'lucide-react';
 
 import {
@@ -67,6 +68,7 @@ const navItems: Record<string, any> = {
     'Overview': [
       { href: '/nurse/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
       { href: '/nurse/dashboard/all-patients', icon: Users, label: 'All Patients' },
+      { href: '/nurse/shift-handover', icon: Handshake, label: 'Shift Handover' },
     ],
     'Wards': [
       { href: '/doctor/wards/icu', icon: HeartPulse, label: 'ICU Ward' },

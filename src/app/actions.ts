@@ -5,10 +5,10 @@ import {
   type SummarizeForPatientInput,
 } from '@/ai/flows/summarize-for-patient';
 import { z } from 'zod';
-import { patients, beds } from '@/lib/data';
+import { patients, beds, shiftHandovers } from '@/lib/data';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
-import type { Patient } from '@/lib/types';
+import type { Patient, ShiftHandover } from '@/lib/types';
 
 const dischargeSummarySchema = z.object({
   patientId: z.string(),
@@ -252,6 +252,103 @@ export async function handleRegisterPatient(prevState: RegisterPatientState, for
     return {
       message: 'An unexpected error occurred during registration.',
       errors: null,
+    };
+  }
+}
+
+const shiftHandoverSchema = z.object({
+  fromNurseId: z.string(),
+  toNurseId: z.string().min(1, 'You must select a nurse to handover to.'),
+  ward: z.string().min(1, 'You must select a ward.'),
+  patientNotes: z.array(z.object({
+    patientId: z.string(),
+    note: z.string().optional(),
+  }))
+});
+
+
+type ShiftHandoverState = {
+  message?: string | null;
+  errors?: {
+    [key: string]: string[] | undefined;
+  } | null,
+  success?: boolean;
+}
+
+export async function handleShiftHandover(prevState: ShiftHandoverState, formData: FormData): Promise<ShiftHandoverState> {
+
+  // Manually construct the object for validation because FormData is flat
+  const patientNotes: {patientId: string, note?: string}[] = [];
+  const noteEntries = Array.from(formData.entries());
+
+  const patientIdRegex = /patientNotes\[(\d+)\]\[patientId\]/;
+  const noteRegex = /patientNotes\[(\d+)\]\[note\]/;
+  
+  const notesMap = new Map<string, { patientId?: string, note?: string }>();
+
+  for (const [key, value] of noteEntries) {
+    const patientIdMatch = key.match(patientIdRegex);
+    if (patientIdMatch) {
+      const index = patientIdMatch[1];
+      if (!notesMap.has(index)) notesMap.set(index, {});
+      notesMap.get(index)!.patientId = value as string;
+    }
+
+    const noteMatch = key.match(noteRegex);
+    if (noteMatch) {
+      const index = noteMatch[1];
+      if (!notesMap.has(index)) notesMap.set(index, {});
+      notesMap.get(index)!.note = value as string;
+    }
+  }
+
+  notesMap.forEach(item => {
+    if (item.patientId) {
+      patientNotes.push({ patientId: item.patientId, note: item.note || '' });
+    }
+  });
+
+  const validatedFields = shiftHandoverSchema.safeParse({
+    fromNurseId: formData.get('fromNurseId'),
+    toNurseId: formData.get('toNurseId'),
+    ward: formData.get('ward'),
+    patientNotes: patientNotes.filter(n => n.note), // only include notes that have content
+  });
+  
+  if (!validatedFields.success) {
+    return {
+      message: 'Invalid data provided.',
+      errors: validatedFields.error.flatten().fieldErrors,
+      success: false,
+    };
+  }
+  
+  try {
+    const { fromNurseId, toNurseId, ward, patientNotes: notes } = validatedFields.data;
+
+    const newHandover: ShiftHandover = {
+      id: `ho-${Date.now()}`,
+      timestamp: new Date().toISOString(),
+      fromNurseId,
+      toNurseId,
+      ward,
+      patientNotes: notes,
+    };
+
+    shiftHandovers.push(newHandover);
+
+    // If we had a page to view handovers, we would revalidate it here.
+    // e.g. revalidatePath('/nurse/shift-handovers');
+    revalidatePath('/nurse/dashboard');
+
+
+    return { message: 'Shift handover log created successfully.', success: true, errors: null };
+  } catch (error) {
+    console.error(error);
+    return {
+      message: 'An unexpected error occurred during handover.',
+      errors: null,
+      success: false,
     };
   }
 }

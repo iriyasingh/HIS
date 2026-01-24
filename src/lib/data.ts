@@ -1,4 +1,4 @@
-import type { User, Patient, Bed, UserRole, PharmacyInventoryItem } from './types';
+import type { User, Patient, Bed, UserRole, PharmacyInventoryItem, ShiftHandover } from './types';
 
 export const users: User[] = [
   { id: 'user-1', name: 'Dr. Evelyn Reed', email: 'e.reed@medtrack.pro', role: 'Doctor', avatarUrl: 'https://picsum.photos/seed/avatar1/100/100' },
@@ -216,6 +216,8 @@ export const pharmacyInventory: PharmacyInventoryItem[] = [
   { id: 'inv-7', medicationName: 'Prednisone', batchNumber: 'G415', expiryDate: '2024-09-30', quantity: 2000, supplier: 'Pfizer' },
   { id: 'inv-8', medicationName: 'Albuterol', batchNumber: 'H617', expiryDate: '2025-11-30', quantity: 2500, supplier: 'GSK' },
 ];
+
+export const shiftHandovers: ShiftHandover[] = [];
 
 
 export const getMockUser = (role: UserRole) => users.find(u => u.role === role);
