@@ -6,7 +6,7 @@ import { NotificationProvider } from '@/context/notification-provider';
 import { FirebaseClientProvider } from '@/firebase/client-provider';
 
 export const metadata: Metadata = {
-  title: 'MediTrack Pro',
+  title: 'Drishya360',
   description: 'A Hospital Information System prototype.',
 };
 

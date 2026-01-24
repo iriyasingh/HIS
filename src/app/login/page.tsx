@@ -43,7 +43,7 @@ export default function LoginPage() {
            <div className="flex justify-center items-center mb-4">
             <Icons.logo className="h-10 w-10 text-primary" />
           </div>
-          <CardTitle className="font-headline text-2xl">MediTrack Pro</CardTitle>
+          <CardTitle className="font-headline text-2xl">Drishya360</CardTitle>
           <CardDescription>Enter your credentials to sign in</CardDescription>
         </CardHeader>
         <CardContent>

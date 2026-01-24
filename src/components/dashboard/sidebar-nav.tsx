@@ -113,7 +113,7 @@ export function SidebarNav({ user }: { user: User }) {
         <Link href="/" className="flex items-center gap-2">
           <Icons.logo className="h-7 w-7 text-primary" />
           <span className="font-headline text-lg font-semibold text-primary">
-            MediTrack Pro
+            Drishya360
           </span>
         </Link>
       </SidebarHeader>

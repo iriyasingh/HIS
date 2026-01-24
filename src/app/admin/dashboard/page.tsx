@@ -15,7 +15,7 @@ export default function AdminDashboardPage() {
         <div>
           <h1 className="font-headline text-3xl font-bold tracking-tight">Admin Dashboard</h1>
           <p className="text-muted-foreground">
-            A complete overview of MediTrack Pro hospital status.
+            A complete overview of Drishya360 hospital status.
           </p>
         </div>
         
