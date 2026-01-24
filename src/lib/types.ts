@@ -62,6 +62,17 @@ export interface RadiologyOrder {
   reportUrl?: string;
 }
 
+export interface VitalSign {
+  id: string;
+  timestamp: string;
+  temperature: number;
+  heartRate: number;
+  bloodPressure: string;
+  respiratoryRate: number;
+  oxygenSaturation: number;
+  recordedBy: string; // userId
+}
+
 export interface Patient {
   id: string;
   name: string;
@@ -80,6 +91,7 @@ export interface Patient {
   notes: ClinicalNote[];
   labOrders: LabOrder[];
   radiologyOrders: RadiologyOrder[];
+  vitals: VitalSign[];
   billingSummary: {
     total: number;
     paid: number;

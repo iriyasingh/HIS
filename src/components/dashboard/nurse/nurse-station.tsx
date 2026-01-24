@@ -14,17 +14,19 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogTrigger } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import type { Patient, ClinicalNote, User, LabReport } from "@/lib/types";
+import type { Patient, ClinicalNote, User, LabReport, VitalSign } from "@/lib/types";
 import { getBedById, getUserById, patients as allPatients, getPatientById } from '@/lib/data';
 import { format } from 'date-fns';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { useNotifications } from '@/context/notification-provider';
-import { CheckCircle, Beaker, FileText, Stethoscope, Loader2, Save, ClipboardList } from 'lucide-react';
+import { CheckCircle, Beaker, FileText, Stethoscope, Loader2, Save, ClipboardList, HeartPulse as VitalsIcon } from 'lucide-react';
 import { useInterval } from 'react-use';
 import { Textarea } from '@/components/ui/textarea';
 import { handleUpdateDischargeSummary } from '@/app/actions';
 import { useToast } from '@/hooks/use-toast';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 
 function NoteCard({ note }: { note: ClinicalNote }) {
   const author = getUserById(note.authorId) as User;
@@ -90,6 +92,12 @@ function PatientChartDialog({ patient: initialPatient }: { patient: Patient }) {
   const [nursingNote, setNursingNote] = React.useState('');
   const { toast } = useToast();
   const [dischargeSummaryState, dischargeSummaryFormAction] = useFormState(handleUpdateDischargeSummary, { message: null, errors: null });
+
+  const [temperature, setTemperature] = React.useState('');
+  const [heartRate, setHeartRate] = React.useState('');
+  const [bloodPressure, setBloodPressure] = React.useState('');
+  const [respiratoryRate, setRespiratoryRate] = React.useState('');
+  const [oxygenSaturation, setOxygenSaturation] = React.useState('');
 
   // Poll for updates when the dialog is open
   useInterval(() => {
@@ -158,6 +166,55 @@ function PatientChartDialog({ patient: initialPatient }: { patient: Patient }) {
     }
   };
 
+  const handleAddVitals = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!temperature || !heartRate || !bloodPressure || !respiratoryRate || !oxygenSaturation) {
+        toast({
+            variant: 'destructive',
+            title: 'Missing Fields',
+            description: 'Please fill in all vital signs fields.',
+        });
+        return;
+    }
+
+    const newVital: VitalSign = {
+        id: `vital-${Date.now()}`,
+        timestamp: new Date().toISOString(),
+        temperature: parseFloat(temperature),
+        heartRate: parseInt(heartRate, 10),
+        bloodPressure,
+        respiratoryRate: parseInt(respiratoryRate, 10),
+        oxygenSaturation: parseInt(oxygenSaturation, 10),
+        recordedBy: 'user-3', // Mocking nurse 'Chloe Bennett'
+    };
+
+    const masterPatientRecord = allPatients.find(p => p.id === patient.id);
+    if (masterPatientRecord) {
+        if (!masterPatientRecord.vitals) {
+            masterPatientRecord.vitals = [];
+        }
+        masterPatientRecord.vitals.unshift(newVital);
+        setPatient(JSON.parse(JSON.stringify(masterPatientRecord)));
+
+        addNotification({
+            message: `New vitals recorded for ${patient.name}`,
+            patientId: patient.id,
+        });
+
+        // Reset form
+        setTemperature('');
+        setHeartRate('');
+        setBloodPressure('');
+        setRespiratoryRate('');
+        setOxygenSaturation('');
+        
+        toast({
+            title: 'Vitals Recorded',
+            description: 'New vital signs have been added to the patient\'s chart.',
+        });
+    }
+  };
+
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>
@@ -170,8 +227,9 @@ function PatientChartDialog({ patient: initialPatient }: { patient: Patient }) {
         </DialogHeader>
         <div className="mt-4 overflow-y-auto pr-4">
           <Tabs defaultValue="meds" className="w-full">
-            <TabsList className="grid w-full grid-cols-6">
+            <TabsList className="grid w-full grid-cols-7">
               <TabsTrigger value="write-up"><Stethoscope className="mr-2 h-4 w-4" />Clinical Info</TabsTrigger>
+              <TabsTrigger value="vitals"><VitalsIcon className="mr-2 h-4 w-4" />Vitals</TabsTrigger>
               <TabsTrigger value="meds">Medication Orders</TabsTrigger>
               <TabsTrigger value="notes">Progress Notes</TabsTrigger>
               <TabsTrigger value="orders"><ClipboardList className="mr-2 h-4 w-4"/>Orders</TabsTrigger>
@@ -195,6 +253,77 @@ function PatientChartDialog({ patient: initialPatient }: { patient: Patient }) {
                         </div>
                     </CardContent>
                 </Card>
+            </TabsContent>
+            <TabsContent value="vitals" className="mt-4">
+              <Card>
+                <CardHeader>
+                    <CardTitle>Record Vital Signs</CardTitle>
+                </CardHeader>
+                <CardContent>
+                    <form onSubmit={handleAddVitals} className="space-y-4 rounded-lg border p-4">
+                        <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
+                            <div className="space-y-2">
+                                <Label htmlFor="temperature">Temp (°C)</Label>
+                                <Input id="temperature" type="number" step="0.1" value={temperature} onChange={e => setTemperature(e.target.value)} placeholder="e.g., 36.6" />
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="heartRate">Heart Rate</Label>
+                                <Input id="heartRate" type="number" value={heartRate} onChange={e => setHeartRate(e.target.value)} placeholder="e.g., 72" />
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="bloodPressure">BP</Label>
+                                <Input id="bloodPressure" value={bloodPressure} onChange={e => setBloodPressure(e.target.value)} placeholder="e.g., 120/80" />
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="respiratoryRate">Resp. Rate</Label>
+                                <Input id="respiratoryRate" type="number" value={respiratoryRate} onChange={e => setRespiratoryRate(e.target.value)} placeholder="e.g., 16" />
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="oxygenSaturation">SpO2 (%)</Label>
+                                <Input id="oxygenSaturation" type="number" value={oxygenSaturation} onChange={e => setOxygenSaturation(e.target.value)} placeholder="e.g., 98" />
+                            </div>
+                        </div>
+                        <Button type="submit" size="sm">Record Vitals</Button>
+                    </form>
+                </CardContent>
+              </Card>
+               <Card className="mt-4">
+                <CardHeader>
+                    <CardTitle>Vitals History</CardTitle>
+                </CardHeader>
+                <CardContent>
+                    <Table>
+                        <TableHeader>
+                            <TableRow>
+                                <TableHead>Timestamp</TableHead>
+                                <TableHead>Temp</TableHead>
+                                <TableHead>HR</TableHead>
+                                <TableHead>BP</TableHead>
+                                <TableHead>RR</TableHead>
+                                <TableHead>SpO2</TableHead>
+                                <TableHead>Recorded By</TableHead>
+                            </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                            {patient.vitals && patient.vitals.length > 0 ? patient.vitals.map(vital => (
+                                <TableRow key={vital.id}>
+                                    <TableCell>{format(new Date(vital.timestamp), "PPpp")}</TableCell>
+                                    <TableCell>{vital.temperature.toFixed(1)}°C</TableCell>
+                                    <TableCell>{vital.heartRate}</TableCell>
+                                    <TableCell>{vital.bloodPressure}</TableCell>
+                                    <TableCell>{vital.respiratoryRate}</TableCell>
+                                    <TableCell>{vital.oxygenSaturation}%</TableCell>
+                                    <TableCell>{getUserById(vital.recordedBy)?.name || 'Unknown'}</TableCell>
+                                </TableRow>
+                            )) : (
+                                <TableRow>
+                                    <TableCell colSpan={7} className="text-center h-24">No vital signs recorded yet.</TableCell>
+                                </TableRow>
+                            )}
+                        </TableBody>
+                    </Table>
+                </CardContent>
+              </Card>
             </TabsContent>
             <TabsContent value="meds" className="mt-4">
               <div className="space-y-4">
