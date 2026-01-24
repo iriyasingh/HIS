@@ -1,3 +1,5 @@
+'use client';
+
 import DashboardLayout from '@/components/dashboard/layout';
 import { PatientRegistrationForm } from '@/components/dashboard/admin/patient-registration-form';
 import { users, beds } from '@/lib/data';
