@@ -1,5 +1,6 @@
 'use client';
 import * as React from 'react';
+import { useFormState, useFormStatus } from 'react-dom';
 import {
   Table,
   TableBody,
@@ -19,9 +20,11 @@ import { format } from 'date-fns';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { useNotifications } from '@/context/notification-provider';
-import { CheckCircle, Beaker, FileText, Stethoscope } from 'lucide-react';
+import { CheckCircle, Beaker, FileText, Stethoscope, Loader2, Save } from 'lucide-react';
 import { useInterval } from 'react-use';
 import { Textarea } from '@/components/ui/textarea';
+import { handleUpdateDischargeSummary } from '@/app/actions';
+import { useToast } from '@/hooks/use-toast';
 
 function NoteCard({ note }: { note: ClinicalNote }) {
   const author = getUserById(note.authorId) as User;
@@ -70,12 +73,23 @@ function ReportViewer({ report }: { report: LabReport }) {
   );
 }
 
+function UpdateSummaryButton() {
+  const { pending } = useFormStatus();
+  return (
+    <Button type="submit" disabled={pending}>
+      {pending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
+      Save Summary
+    </Button>
+  );
+}
 
 function PatientChartDialog({ patient: initialPatient }: { patient: Patient }) {
-  const { addNotification, notifications } = useNotifications();
+  const { addNotification } = useNotifications();
   const [patient, setPatient] = React.useState(initialPatient);
   const [isOpen, setIsOpen] = React.useState(false);
   const [nursingNote, setNursingNote] = React.useState('');
+  const { toast } = useToast();
+  const [dischargeSummaryState, dischargeSummaryFormAction] = useFormState(handleUpdateDischargeSummary, { message: null, errors: null });
 
   // Poll for updates when the dialog is open
   useInterval(() => {
@@ -86,6 +100,19 @@ function PatientChartDialog({ patient: initialPatient }: { patient: Patient }) {
       }
     }
   }, 1000);
+
+  React.useEffect(() => {
+    if (dischargeSummaryState.message === 'Discharge summary updated successfully.') {
+      toast({
+        title: "Success",
+        description: "Discharge summary has been saved.",
+      });
+      addNotification({
+        message: `Discharge summary updated for ${patient.name}`,
+        patientId: patient.id,
+      });
+    }
+  }, [dischargeSummaryState, toast, addNotification, patient.name, patient.id]);
 
   const handleMarkAsGiven = (medicationId: string) => {
     const masterPatientRecord = allPatients.find(p => p.id === patient.id);
@@ -139,7 +166,7 @@ function PatientChartDialog({ patient: initialPatient }: { patient: Patient }) {
       <DialogContent className="max-w-4xl grid-rows-[auto,1fr] h-[90vh]">
         <DialogHeader>
           <DialogTitle>Chart: {patient.name}</DialogTitle>
-          <CardDescription>Patient ID: {patient.id} | Diagnosis: {patient.diagnosis}</CardDescription>
+          <DialogDescription>Patient ID: {patient.id} | Diagnosis: {patient.diagnosis}</DialogDescription>
         </DialogHeader>
         <div className="mt-4 overflow-y-auto pr-4">
           <Tabs defaultValue="meds" className="w-full">
@@ -256,21 +283,29 @@ function PatientChartDialog({ patient: initialPatient }: { patient: Patient }) {
               </Card>
             </TabsContent>
             <TabsContent value="summary" className="mt-4">
-              <div className="space-y-4">
-                <h3 className="font-semibold">Discharge Summary</h3>
-                {patient.dischargeSummary ? (
-                  <Textarea
-                    readOnly
-                    value={patient.dischargeSummary}
-                    className="min-h-[300px] bg-secondary"
-                    rows={15}
-                  />
-                ) : (
-                  <p className="text-center text-muted-foreground py-8">
-                    No discharge summary has been generated for this patient.
-                  </p>
-                )}
-              </div>
+              <Card>
+                <CardHeader>
+                  <CardTitle>Discharge Summary</CardTitle>
+                  <CardDescription>
+                    Review and update the patient's discharge summary. This is visible to the doctor and patient.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <form action={dischargeSummaryFormAction} className="space-y-4">
+                    <input type="hidden" name="patientId" value={patient.id} />
+                    <Textarea
+                      name="dischargeSummary"
+                      defaultValue={patient.dischargeSummary}
+                      rows={15}
+                      placeholder="Write the discharge summary here..."
+                    />
+                    <div className="flex items-center gap-4">
+                      <UpdateSummaryButton />
+                      {dischargeSummaryState?.message && <p className="text-sm text-muted-foreground">{dischargeSummaryState.message}</p>}
+                    </div>
+                  </form>
+                </CardContent>
+              </Card>
             </TabsContent>
           </Tabs>
         </div>

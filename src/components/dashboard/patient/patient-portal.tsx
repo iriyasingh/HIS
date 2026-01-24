@@ -96,6 +96,23 @@ export function PatientPortal({ patient: initialPatient }: { patient: Patient })
         </CardContent>
       </Card>
       
+      {patient.dischargeSummary && (
+        <Card className="lg:col-span-3">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2"><FileText /> Discharge Summary</CardTitle>
+            <CardDescription>A summary of your hospital stay and follow-up instructions from your care team.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Textarea
+              readOnly
+              value={patient.dischargeSummary}
+              className="min-h-[200px] bg-secondary whitespace-pre-wrap"
+              rows={10}
+            />
+          </CardContent>
+        </Card>
+      )}
+
       <Card className="lg:col-span-3">
         <CardHeader>
             <CardTitle className="flex items-center gap-2"><Info /> Your Health Explained</CardTitle>
