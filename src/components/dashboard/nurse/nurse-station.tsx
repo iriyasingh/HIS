@@ -347,19 +347,7 @@ function PatientChartDialog({ patient: initialPatient }: { patient: Patient }) {
   )
 }
 
-export function NurseStation({ patients: initialPatients }: { patients: Patient[] }) {
-  const [patients, setPatients] = React.useState(initialPatients);
-  const { notifications } = useNotifications();
-
-  useInterval(() => {
-    // A simple way to trigger a refresh if the underlying data changes
-    const patientIds = patients.map(p => p.id);
-    const freshPatients = patientIds.map(id => getPatientById(id)).filter(Boolean) as Patient[];
-    if (JSON.stringify(freshPatients) !== JSON.stringify(patients)) {
-        setPatients(freshPatients);
-    }
-  }, 1000);
-
+export function NurseStation({ patients }: { patients: Patient[] }) {
 
   return (
     <Card>
