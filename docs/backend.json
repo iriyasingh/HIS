@@ -22,6 +22,10 @@
           "type": "string",
           "enum": ["Male", "Female", "Other"]
         },
+        "aadhaarNumber": {
+            "type": "string",
+            "description": "Patient's 12-digit unique identification number."
+        },
         "contactInfo": {
           "type": "object",
           "properties": {

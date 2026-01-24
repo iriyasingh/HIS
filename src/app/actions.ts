@@ -158,6 +158,7 @@ const registerPatientSchema = z.object({
   name: z.string().min(1, 'Name is required.'),
   age: z.coerce.number().min(0, 'Age must be a positive number.'),
   gender: z.enum(['Male', 'Female', 'Other']),
+  aadhaarNumber: z.string().optional(),
   diagnosis: z.string().min(1, 'Initial diagnosis is required.'),
   assignedDoctorId: z.string().min(1, 'A doctor must be assigned.'),
   bedId: z.string().optional(),
@@ -178,6 +179,7 @@ export async function handleRegisterPatient(prevState: RegisterPatientState, for
     name: formData.get('name'),
     age: formData.get('age'),
     gender: formData.get('gender'),
+    aadhaarNumber: formData.get('aadhaarNumber'),
     diagnosis: formData.get('diagnosis'),
     assignedDoctorId: formData.get('assignedDoctorId'),
     bedId: formData.get('bedId'),
@@ -191,7 +193,7 @@ export async function handleRegisterPatient(prevState: RegisterPatientState, for
   }
 
   try {
-    const { uhid, name, age, gender, diagnosis, assignedDoctorId, bedId } = validatedFields.data;
+    const { uhid, name, age, gender, aadhaarNumber, diagnosis, assignedDoctorId, bedId } = validatedFields.data;
 
     if (patients.some(p => p.id === uhid)) {
       return {
@@ -207,6 +209,7 @@ export async function handleRegisterPatient(prevState: RegisterPatientState, for
       name,
       age,
       gender,
+      aadhaarNumber: aadhaarNumber || undefined,
       diagnosis,
       assignedDoctorId,
       bedId: bedId || undefined,

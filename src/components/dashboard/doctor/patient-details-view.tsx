@@ -173,6 +173,7 @@ export function PatientDetailsView({ patient: initialPatient }: { patient: Patie
   const infoItems = [
     { label: 'Age', value: patient.age },
     { label: 'Gender', value: patient.gender },
+    { label: 'Aadhaar', value: patient.aadhaarNumber || 'N/A' },
     { label: 'Admission', value: patient.admissionDate },
     { label: 'Doctor', value: doctor?.name || 'N/A' },
     { label: 'Bed', value: bed ? `${bed.ward} - ${bed.id.split('-')[1]}` : 'N/A' },

@@ -39,9 +39,9 @@ export function PatientRegistrationForm({ doctors, availableBeds }: { doctors: U
     if (state?.success && state.newPatientId) {
       toast({
         title: 'Registration Successful',
-        description: state.message,
+        description: `${state.message} You will be redirected to the list of all patients.`,
       });
-      router.push(`/doctor/patients/${state.newPatientId}`);
+      router.push(`/doctor/all-patients`);
     } else if (state?.message && (state.errors || !state.success)) {
       toast({
         variant: 'destructive',
@@ -77,20 +77,27 @@ export function PatientRegistrationForm({ doctors, availableBeds }: { doctors: U
               {state.errors?.age && <p className="text-sm text-destructive">{state.errors.age[0]}</p>}
             </div>
           </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="gender">Gender</Label>
-            <Select name="gender" required>
-              <SelectTrigger id="gender">
-                <SelectValue placeholder="Select gender..." />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="Male">Male</SelectItem>
-                <SelectItem value="Female">Female</SelectItem>
-                <SelectItem value="Other">Other</SelectItem>
-              </SelectContent>
-            </Select>
-            {state.errors?.gender && <p className="text-sm text-destructive">{state.errors.gender[0]}</p>}
+          
+          <div className="grid sm:grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="gender">Gender</Label>
+              <Select name="gender" required>
+                <SelectTrigger id="gender">
+                  <SelectValue placeholder="Select gender..." />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="Male">Male</SelectItem>
+                  <SelectItem value="Female">Female</SelectItem>
+                  <SelectItem value="Other">Other</SelectItem>
+                </SelectContent>
+              </Select>
+              {state.errors?.gender && <p className="text-sm text-destructive">{state.errors.gender[0]}</p>}
+            </div>
+             <div className="space-y-2">
+              <Label htmlFor="aadhaarNumber">Aadhaar Number (Optional)</Label>
+              <Input id="aadhaarNumber" name="aadhaarNumber" placeholder="xxxx xxxx xxxx" />
+              {state.errors?.aadhaarNumber && <p className="text-sm text-destructive">{state.errors.aadhaarNumber[0]}</p>}
+            </div>
           </div>
           
           <div className="space-y-2">

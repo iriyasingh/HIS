@@ -67,6 +67,7 @@ export interface Patient {
   name: string;
   age: number;
   gender: 'Male' | 'Female' | 'Other';
+  aadhaarNumber?: string;
   admissionDate: string;
   dischargeDate?: string;
   diagnosis: string;
@@ -93,6 +94,8 @@ export interface Patient {
   };
   avatarUrl: string;
   dischargeSummary?: string;
+  clinicalInfoLastUpdated?: string;
+  dischargeSummaryLastUpdated?: string;
 }
 
 export interface PharmacyInventoryItem {
