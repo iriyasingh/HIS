@@ -32,10 +32,18 @@ const DepartmentDashboard = ({ department, patients, beds, users }: { department
     const departmentPatientIds = new Set(departmentPatients.map(p => p.id));
     const departmentBedIds = new Set(beds.filter(b => b.patientId && departmentPatientIds.has(b.patientId)).map(b => b.id));
 
-    const totalRevenue = departmentPatients.reduce((acc, p) => acc + p.billingSummary.total, 0);
-    const totalPaid = departmentPatients.reduce((acc, p) => acc + p.billingSummary.paid, 0);
-    const totalDue = departmentPatients.reduce((acc, p) => acc + p.billingSummary.due, 0);
-    const averageBill = departmentPatients.length > 0 ? totalRevenue / departmentPatients.length : 0;
+    const sixMonthsAgo = new Date();
+    sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 6);
+
+    const revenuePatients = departmentPatients.filter(p => {
+        const admissionDate = new Date(p.admissionDate);
+        return admissionDate >= sixMonthsAgo;
+    });
+
+    const totalRevenue = revenuePatients.reduce((acc, p) => acc + p.billingSummary.total, 0);
+    const totalPaid = revenuePatients.reduce((acc, p) => acc + p.billingSummary.paid, 0);
+    const totalDue = revenuePatients.reduce((acc, p) => acc + p.billingSummary.due, 0);
+    const averageBill = revenuePatients.length > 0 ? totalRevenue / revenuePatients.length : 0;
 
 
     const formatCurrency = (value: number) => {
@@ -109,7 +117,7 @@ const DepartmentDashboard = ({ department, patients, beds, users }: { department
                         </CardHeader>
                         <CardContent>
                             <div className="text-2xl font-bold">{formatCurrency(totalRevenue)}</div>
-                            <p className="text-xs text-muted-foreground">Across {departmentPatients.length} patients</p>
+                            <p className="text-xs text-muted-foreground">From {revenuePatients.length} patients in last 6 months</p>
                         </CardContent>
                     </Card>
                     <Card>
@@ -120,7 +128,7 @@ const DepartmentDashboard = ({ department, patients, beds, users }: { department
                         <CardContent>
                             <div className="text-2xl font-bold text-green-500">{formatCurrency(totalPaid)}</div>
                             <p className="text-xs text-muted-foreground">
-                                {totalRevenue > 0 ? ((totalPaid/totalRevenue)*100).toFixed(0) : 0}% of total billed
+                                {totalRevenue > 0 ? ((totalPaid/totalRevenue)*100).toFixed(0) : 0}% of total billed in last 6 months
                             </p>
                         </CardContent>
                     </Card>
@@ -131,7 +139,7 @@ const DepartmentDashboard = ({ department, patients, beds, users }: { department
                         </CardHeader>
                         <CardContent>
                             <div className="text-2xl font-bold text-destructive">{formatCurrency(totalDue)}</div>
-                            <p className="text-xs text-muted-foreground">Remaining balance</p>
+                            <p className="text-xs text-muted-foreground">Remaining balance from last 6 months</p>
                         </CardContent>
                     </Card>
                     <Card>
@@ -141,7 +149,7 @@ const DepartmentDashboard = ({ department, patients, beds, users }: { department
                         </CardHeader>
                         <CardContent>
                             <div className="text-2xl font-bold">{formatCurrency(averageBill)}</div>
-                            <p className="text-xs text-muted-foreground">per patient</p>
+                            <p className="text-xs text-muted-foreground">per patient in last 6 months</p>
                         </CardContent>
                     </Card>
                 </div>
@@ -149,7 +157,7 @@ const DepartmentDashboard = ({ department, patients, beds, users }: { department
                     <CardHeader>
                         <CardTitle>Patient Revenue Breakdown</CardTitle>
                         <CardDescription>
-                            Detailed billing summary for each patient in the {department} department.
+                            Detailed billing summary for patients admitted in the last 6 months in the {department} department.
                         </CardDescription>
                     </CardHeader>
                     <CardContent>
@@ -163,7 +171,7 @@ const DepartmentDashboard = ({ department, patients, beds, users }: { department
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
-                                {departmentPatients.map((patient) => (
+                                {revenuePatients.map((patient) => (
                                     <TableRow key={patient.id}>
                                         <TableCell>
                                             <div className="flex items-center gap-3">
