@@ -4,10 +4,14 @@ import {
   generateDischargeSummary,
   type GenerateDischargeSummaryInput,
 } from '@/ai/flows/generate-discharge-summary';
+import {
+  summarizeForPatient,
+  type SummarizeForPatientInput,
+} from '@/ai/flows/summarize-for-patient';
 import { z } from 'zod';
 import { patients } from '@/lib/data';
 
-const actionSchema = z.object({
+const dischargeActionSchema = z.object({
   patientId: z.string(),
   patientName: z.string(),
   admissionDate: z.string(),
@@ -19,7 +23,7 @@ const actionSchema = z.object({
   additionalNotes: z.string().optional(),
 });
 
-type State = {
+type DischargeState = {
   message?: string | null;
   summary?: string | null;
   errors?: {
@@ -27,7 +31,7 @@ type State = {
   } | null,
 }
 
-export async function handleGenerateSummary(prevState: State, formData: FormData) : Promise<State> {
+export async function handleGenerateSummary(prevState: DischargeState, formData: FormData) : Promise<DischargeState> {
   const inputData = {
     patientId: formData.get('patientId'),
     patientName: formData.get('patientName'),
@@ -40,7 +44,7 @@ export async function handleGenerateSummary(prevState: State, formData: FormData
     additionalNotes: formData.get('additionalNotes'),
   };
 
-  const validatedFields = actionSchema.safeParse(inputData);
+  const validatedFields = dischargeActionSchema.safeParse(inputData);
 
   if (!validatedFields.success) {
     return {
@@ -69,6 +73,52 @@ export async function handleGenerateSummary(prevState: State, formData: FormData
     return {
       message: 'An unexpected error occurred while generating the summary.',
       summary: null,
+      errors: null,
+    };
+  }
+}
+
+const patientSummarySchema = z.object({
+  clinicalWriteUp: z.string(),
+  treatmentPlan: z.string(),
+});
+
+type PatientSummaryState = {
+  message?: string | null;
+  patientSummary?: string | null;
+  errors?: {
+    [key: string]: string[] | undefined;
+  } | null,
+}
+
+export async function handleGeneratePatientSummary(prevState: PatientSummaryState, formData: FormData) : Promise<PatientSummaryState> {
+  const inputData = {
+    clinicalWriteUp: formData.get('clinicalWriteUp'),
+    treatmentPlan: formData.get('treatmentPlan'),
+  };
+
+  const validatedFields = patientSummarySchema.safeParse(inputData);
+
+  if (!validatedFields.success) {
+    return {
+      message: 'Invalid data.',
+      errors: validatedFields.error.flatten().fieldErrors,
+      patientSummary: null,
+    };
+  }
+
+  try {
+    const result = await summarizeForPatient(validatedFields.data as SummarizeForPatientInput);
+    return {
+      message: 'Summary generated.',
+      patientSummary: result.patientSummary,
+      errors: null,
+    };
+  } catch (error) {
+    console.error(error);
+    return {
+      message: 'An error occurred while generating the summary.',
+      patientSummary: null,
       errors: null,
     };
   }

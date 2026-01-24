@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import { useInterval } from 'react-use';
+import { useFormState, useFormStatus } from 'react-dom';
 import {
   Card,
   CardContent,
@@ -19,13 +20,38 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Progress } from "@/components/ui/progress";
+import { Button } from '@/components/ui/button';
+import { Textarea } from '@/components/ui/textarea';
 import type { Patient } from '@/lib/types';
 import { getBedById, getDoctorById, getPatientById } from '@/lib/data';
-import { Stethoscope, Pill, FileText, BedDouble, DollarSign } from 'lucide-react';
+import { Stethoscope, Pill, FileText, BedDouble, DollarSign, Wand2, Loader2, Info } from 'lucide-react';
 import { useNotifications } from '@/context/notification-provider';
+import { handleGeneratePatientSummary } from '@/app/actions';
+
+const initialState = {
+  message: null,
+  patientSummary: null,
+  errors: null,
+};
+
+function PatientSummarySubmitButton() {
+  const { pending } = useFormStatus();
+  return (
+    <Button type="submit" disabled={pending}>
+      {pending ? (
+        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+      ) : (
+        <Wand2 className="mr-2 h-4 w-4" />
+      )}
+      Explain My Condition in Simple Terms
+    </Button>
+  );
+}
+
 
 export function PatientPortal({ patient: initialPatient }: { patient: Patient }) {
   const [patient, setPatient] = React.useState(initialPatient);
+  const [state, formAction] = useFormState(handleGeneratePatientSummary, initialState);
   const { notifications } = useNotifications();
   const doctor = getDoctorById(patient.assignedDoctorId);
   const bed = getBedById(patient.bedId || '');
@@ -70,6 +96,34 @@ export function PatientPortal({ patient: initialPatient }: { patient: Patient })
         </CardContent>
       </Card>
       
+      <Card className="lg:col-span-3">
+        <CardHeader>
+            <CardTitle className="flex items-center gap-2"><Info /> Your Health Explained</CardTitle>
+            <CardDescription>Click the button below to get a simple, easy-to-understand explanation of your condition and treatment plan from our AI assistant.</CardDescription>
+        </CardHeader>
+        <CardContent>
+            <form action={formAction} className="space-y-4">
+                <input type="hidden" name="clinicalWriteUp" value={patient.clinicalWriteUp} />
+                <input type="hidden" name="treatmentPlan" value={patient.treatmentPlan} />
+                <PatientSummarySubmitButton />
+            </form>
+             {state.patientSummary && (
+              <div className="mt-6 border-t pt-6">
+                <h3 className="font-headline text-lg font-semibold flex items-center mb-2">
+                  A Simple Summary
+                </h3>
+                <Textarea
+                  readOnly
+                  value={state.patientSummary}
+                  className="min-h-[150px] bg-secondary"
+                  rows={8}
+                />
+              </div>
+            )}
+        </CardContent>
+      </Card>
+
+
       <Card className="lg:col-span-2">
         <CardHeader>
           <CardTitle className="flex items-center gap-2"><Pill /> Prescribed Medications</CardTitle>
