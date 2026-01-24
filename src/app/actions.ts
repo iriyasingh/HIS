@@ -5,8 +5,10 @@ import {
   type SummarizeForPatientInput,
 } from '@/ai/flows/summarize-for-patient';
 import { z } from 'zod';
-import { patients } from '@/lib/data';
+import { patients, beds } from '@/lib/data';
 import { revalidatePath } from 'next/cache';
+import { redirect } from 'next/navigation';
+import type { Patient } from '@/lib/types';
 
 const dischargeSummarySchema = z.object({
   patientId: z.string(),
@@ -147,4 +149,95 @@ export async function handleUpdateClinicalInfoAction(prevState: ClinicalInfoStat
       message: 'An error occurred while updating.',
     };
   }
+}
+
+const registerPatientSchema = z.object({
+  name: z.string().min(1, 'Name is required.'),
+  age: z.coerce.number().min(0, 'Age must be a positive number.'),
+  gender: z.enum(['Male', 'Female', 'Other']),
+  diagnosis: z.string().min(1, 'Initial diagnosis is required.'),
+  assignedDoctorId: z.string().min(1, 'A doctor must be assigned.'),
+  bedId: z.string().optional(),
+});
+
+type RegisterPatientState = {
+  message?: string | null;
+  errors?: {
+    [key: string]: string[] | undefined;
+  } | null,
+}
+
+export async function handleRegisterPatient(prevState: RegisterPatientState, formData: FormData): Promise<RegisterPatientState> {
+  const validatedFields = registerPatientSchema.safeParse({
+    name: formData.get('name'),
+    age: formData.get('age'),
+    gender: formData.get('gender'),
+    diagnosis: formData.get('diagnosis'),
+    assignedDoctorId: formData.get('assignedDoctorId'),
+    bedId: formData.get('bedId'),
+  });
+
+  if (!validatedFields.success) {
+    return {
+      message: 'Invalid data provided.',
+      errors: validatedFields.error.flatten().fieldErrors,
+    };
+  }
+
+  try {
+    const { name, age, gender, diagnosis, assignedDoctorId, bedId } = validatedFields.data;
+
+    // Automatically generate a unique patient ID (UHID)
+    const newPatientId = `patient-${Date.now()}`;
+
+    const newPatient: Patient = {
+      id: newPatientId,
+      name,
+      age,
+      gender,
+      diagnosis,
+      assignedDoctorId,
+      bedId: bedId || undefined,
+      admissionDate: new Date().toISOString().split('T')[0],
+      treatmentPlan: 'To be determined by attending physician.',
+      clinicalWriteUp: 'Patient newly registered. Awaiting initial assessment by doctor.',
+      medications: [],
+      labReports: [],
+      notes: [],
+      labOrders: [],
+      radiologyOrders: [],
+      billingSummary: { total: 0, paid: 0, due: 0 },
+      insurance: { provider: 'N/A', policyNumber: 'N/A', planName: 'N/A', groupNumber: 'N/A', isVerified: false },
+      avatarUrl: `https://picsum.photos/seed/${newPatientId}/100/100`,
+    };
+
+    // Add new patient to the mock database
+    patients.push(newPatient);
+
+    // If a bed was assigned, update its status to 'occupied'
+    if (bedId) {
+      const bed = beds.find(b => b.id === bedId);
+      if (bed) {
+        bed.status = 'occupied';
+        bed.patientId = newPatientId;
+      }
+    }
+
+    // Revalidate paths to show the new data
+    revalidatePath('/admin/dashboard');
+    revalidatePath('/admin/beds');
+    revalidatePath('/doctor/dashboard');
+    revalidatePath('/doctor/all-patients');
+    revalidatePath('/nurse/dashboard/all-patients');
+
+  } catch (error) {
+    console.error(error);
+    return {
+      message: 'An unexpected error occurred during registration.',
+      errors: null,
+    };
+  }
+  
+  // Redirect to the admin dashboard after successful registration
+  redirect('/admin/dashboard');
 }

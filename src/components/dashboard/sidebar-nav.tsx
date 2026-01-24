@@ -12,7 +12,7 @@ import {
   HeartPulse,
   LogOut,
   Shield,
-  Baby,
+  UserPlus,
   Package,
 } from 'lucide-react';
 
@@ -34,6 +34,7 @@ const navItems: Record<string, any> = {
   Admin: {
     'Management': [
       { href: '/admin/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
+      { href: '/admin/register-patient', icon: UserPlus, label: 'Register Patient' },
       { href: '/admin/staff', icon: Users, label: 'Staff Management' },
       { href: '/admin/beds', icon: BedDouble, label: 'Bed Management' },
     ],
