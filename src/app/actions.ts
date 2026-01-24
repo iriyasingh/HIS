@@ -165,6 +165,7 @@ type RegisterPatientState = {
   errors?: {
     [key: string]: string[] | undefined;
   } | null,
+  success?: boolean;
 }
 
 export async function handleRegisterPatient(prevState: RegisterPatientState, formData: FormData): Promise<RegisterPatientState> {
@@ -229,6 +230,8 @@ export async function handleRegisterPatient(prevState: RegisterPatientState, for
     revalidatePath('/doctor/dashboard');
     revalidatePath('/doctor/all-patients');
     revalidatePath('/nurse/dashboard/all-patients');
+    revalidatePath('/registration/dashboard');
+    revalidatePath('/registration/beds');
 
   } catch (error) {
     console.error(error);
@@ -238,6 +241,5 @@ export async function handleRegisterPatient(prevState: RegisterPatientState, for
     };
   }
   
-  // Redirect to the admin dashboard after successful registration
-  redirect('/admin/dashboard');
+  return { message: 'Patient registered successfully.', success: true, errors: null };
 }

@@ -16,6 +16,7 @@ import { Loader2 } from 'lucide-react';
 const initialState = {
   message: null,
   errors: null,
+  success: false,
 };
 
 function SubmitButton() {
@@ -28,20 +29,26 @@ function SubmitButton() {
   );
 }
 
-export function PatientRegistrationForm({ doctors, availableBeds }: { doctors: User[], availableBeds: Bed[] }) {
+export function PatientRegistrationForm({ doctors, availableBeds, redirectPath }: { doctors: User[], availableBeds: Bed[], redirectPath: string }) {
   const [state, formAction] = useFormState(handleRegisterPatient, initialState);
   const { toast } = useToast();
   const router = useRouter();
 
   React.useEffect(() => {
-    if (state?.message && state.errors) {
+    if (state?.success) {
+      toast({
+        title: 'Registration Successful',
+        description: state.message,
+      });
+      router.push(redirectPath);
+    } else if (state?.message && state.errors) {
       toast({
         variant: 'destructive',
         title: 'Registration Failed',
         description: state.message,
       });
     }
-  }, [state, toast, router]);
+  }, [state, toast, router, redirectPath]);
 
   return (
     <Card className="max-w-2xl mx-auto">

@@ -44,6 +44,14 @@ const navItems: Record<string, any> = {
       { href: '/doctor/wards/private', icon: BedDouble, label: 'Private Ward' },
     ]
   },
+  Registration: {
+    'Workflow': [
+      { href: '/registration/dashboard', icon: UserPlus, label: 'Register Patient' },
+    ],
+    'Resources': [
+      { href: '/registration/beds', icon: BedDouble, label: 'Bed Status' },
+    ]
+  },
   Doctor: {
     Overview: [
       { href: '/doctor/dashboard', icon: LayoutDashboard, label: 'My Patients' },

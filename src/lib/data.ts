@@ -13,6 +13,7 @@ export const users: User[] = [
   { id: 'user-10', name: 'David Chen', email: 'd.chen@medtrack.pro', role: 'Nurse', avatarUrl: 'https://picsum.photos/seed/avatar10/100/100' },
   { id: 'user-11', name: 'Eleanor Vance', email: 'e.vance@securehealth.com', role: 'Insurance', avatarUrl: 'https://picsum.photos/seed/avatar11/100/100' },
   { id: 'user-12', name: 'Frank Miller', email: 'f.miller@medtrack.pro', role: 'Pharmacy', avatarUrl: 'https://picsum.photos/seed/avatar12/100/100' },
+  { id: 'user-13', name: 'Grace Davis', email: 'g.davis@medtrack.pro', role: 'Registration', avatarUrl: 'https://picsum.photos/seed/avatar13/100/100' },
 ];
 
 export const beds: Bed[] = [

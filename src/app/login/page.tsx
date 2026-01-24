@@ -75,6 +75,7 @@ export default function LoginPage() {
             <div className="text-center text-xs text-muted-foreground pt-2 border-t">
                 <p className="font-bold mb-1">Example Users:</p>
                 <p><span className="font-semibold">Admin:</span> a.carter@medtrack.pro</p>
+                <p><span className="font-semibold">Registration:</span> g.davis@medtrack.pro</p>
                 <p><span className="font-semibold">Doctor:</span> e.reed@medtrack.pro</p>
                 <p><span className="font-semibold">Nurse:</span> c.bennett@medtrack.pro</p>
                 <p><span className="font-semibold">Labs:</span> s.khan@medtrack.pro</p>
