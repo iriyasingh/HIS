@@ -10,14 +10,16 @@ export default function RegisterPatientPage() {
 
   return (
     <DashboardLayout>
-      <div className="space-y-8">
+      <div className="flex flex-1 flex-col gap-8">
         <div>
           <h1 className="font-headline text-3xl font-bold tracking-tight">Patient Registration</h1>
           <p className="text-muted-foreground">
             Register a new patient in the Drishya360 system.
           </p>
         </div>
-        <PatientRegistrationForm doctors={doctors} availableBeds={availableBeds} />
+        <div className="flex flex-1 items-center justify-center">
+          <PatientRegistrationForm doctors={doctors} availableBeds={availableBeds} />
+        </div>
       </div>
     </DashboardLayout>
   );
