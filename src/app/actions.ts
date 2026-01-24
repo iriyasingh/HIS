@@ -184,7 +184,16 @@ export async function handleSummarizeReport(prevState: SummarizeReportState, for
   }
 
   try {
-    const result = await summarizeReportForPatient(validatedFields.data as SummarizeReportInput);
+    const response = await fetch(validatedFields.data.reportUrl);
+    if (!response.ok) {
+      return { message: 'Failed to fetch the report image.' };
+    }
+    const imageBuffer = await response.arrayBuffer();
+    const contentType = response.headers.get('content-type') || 'image/jpeg';
+    const imageBase64 = Buffer.from(imageBuffer).toString('base64');
+    const reportDataUri = `data:${contentType};base64,${imageBase64}`;
+
+    const result = await summarizeReportForPatient({ reportDataUri });
     return {
       message: 'Summary generated successfully.',
       summary: result.reportSummary,
