@@ -17,16 +17,6 @@ import {
   ChartTooltipContent,
 } from '@/components/ui/chart';
 
-const chartData = [
-  { day: 'Monday', admissions: 12 },
-  { day: 'Tuesday', admissions: 15 },
-  { day: 'Wednesday', admissions: 11 },
-  { day: 'Thursday', admissions: 18 },
-  { day: 'Friday', admissions: 20 },
-  { day: 'Saturday', admissions: 22 },
-  { day: 'Sunday', admissions: 19 },
-];
-
 const chartConfig = {
   admissions: {
     label: 'Admissions',
@@ -34,20 +24,22 @@ const chartConfig = {
   },
 };
 
-export function AdmissionsChart() {
+export function AdmissionsChart({ data }: { data: { day: string; admissions: number }[] }) {
+  const totalAdmissions = data.reduce((acc, curr) => acc + curr.admissions, 0);
+
   return (
     <Card>
       <CardHeader>
         <CardTitle>Admissions This Week</CardTitle>
         <CardDescription>
-          Showing patient admissions for the last 7 days
+          {totalAdmissions} patient admissions in the last 7 days.
         </CardDescription>
       </CardHeader>
       <CardContent>
         <ChartContainer config={chartConfig}>
           <LineChart
             accessibilityLayer
-            data={chartData}
+            data={data}
             margin={{
               left: 12,
               right: 12,

@@ -12,7 +12,7 @@ import type { Bed } from "@/lib/types";
 import { getPatientById } from "@/lib/data";
 import { cn } from "@/lib/utils";
 
-export function BedManagementTable({ beds }: { beds: Bed[] }) {
+export function BedManagementTable({ beds, highlightedBedIds }: { beds: Bed[], highlightedBedIds?: Set<string> }) {
 
   const getStatusVariant = (status: Bed['status']) => {
     switch (status) {
@@ -27,7 +27,7 @@ export function BedManagementTable({ beds }: { beds: Bed[] }) {
     <Card>
       <CardHeader>
         <CardTitle>Bed Status</CardTitle>
-        <CardDescription>A list of all beds and their current status.</CardDescription>
+        <CardDescription>A list of all beds and their current status. Highlighted beds are in use by the selected department.</CardDescription>
       </CardHeader>
       <CardContent>
         <Table>
@@ -42,8 +42,9 @@ export function BedManagementTable({ beds }: { beds: Bed[] }) {
           <TableBody>
             {beds.map((bed) => {
               const patient = bed.patientId ? getPatientById(bed.patientId) : null;
+              const isHighlighted = highlightedBedIds?.has(bed.id);
               return (
-                <TableRow key={bed.id}>
+                <TableRow key={bed.id} className={cn(isHighlighted && "bg-primary/10")}>
                   <TableCell className="font-medium">{bed.ward} - {bed.id.split('-')[1]}</TableCell>
                   <TableCell>{bed.ward}</TableCell>
                   <TableCell>
