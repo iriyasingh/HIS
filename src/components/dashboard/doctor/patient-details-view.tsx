@@ -27,9 +27,9 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import type { Patient, ClinicalNote, Medication, User, LabReport, LabOrder, RadiologyOrder } from '@/lib/types';
+import type { Patient, ClinicalNote, Medication, User, LabReport, LabOrder, RadiologyOrder, VitalSign } from '@/lib/types';
 import { getBedById, getDoctorById, getUserById, getPatientById, patients as allPatients } from '@/lib/data';
-import { FileText, Stethoscope, Beaker, Pill, MessageSquare, PlusCircle, Loader2, Save, ClipboardList } from 'lucide-react';
+import { FileText, Stethoscope, Beaker, Pill, MessageSquare, PlusCircle, Loader2, Save, ClipboardList, HeartPulse as VitalsIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { format } from 'date-fns';
 import { Label } from '@/components/ui/label';
@@ -51,6 +51,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { VitalsChart } from './vitals-chart';
 
 function NoteCard({ note }: { note: ClinicalNote }) {
   const author = getUserById(note.authorId) as User;
@@ -69,7 +70,7 @@ function NoteCard({ note }: { note: ClinicalNote }) {
             <p className="text-xs font-medium text-muted-foreground">{notePrefix}</p>
           </div>
           <time className="text-xs text-muted-foreground">
-            {format(new Date(note.createdAt), "PPpp")}
+            {note.createdAt ? format(new Date(note.createdAt), "PPpp") : ''}
           </time>
         </div>
         <div className="text-sm mt-1">{note.content}</div>
@@ -166,7 +167,7 @@ export function PatientDetailsView({ patient: initialPatient }: { patient: Patie
   React.useEffect(() => {
     const updatedPatient = getPatientById(initialPatient.id);
     if (updatedPatient) {
-      setPatient(updatedPatient);
+      setPatient(JSON.parse(JSON.stringify(updatedPatient)));
     }
   }, [initialPatient, clinicalInfoState, dischargeSummaryState]);
   
@@ -212,6 +213,7 @@ export function PatientDetailsView({ patient: initialPatient }: { patient: Patie
         frequency: medFrequency,
         duration: 'Ongoing', // Default value
         status: 'pending',
+        givenAt: new Date().toISOString(),
       };
       
       const masterPatientRecord = allPatients.find(p => p.id === patient.id);
@@ -299,8 +301,9 @@ export function PatientDetailsView({ patient: initialPatient }: { patient: Patie
       </Card>
       
       <Tabs defaultValue="notes" className="w-full">
-        <TabsList className="grid w-full grid-cols-2 sm:grid-cols-6">
+        <TabsList className="grid w-full grid-cols-2 sm:grid-cols-4 md:grid-cols-7">
           <TabsTrigger value="notes"><Stethoscope className="mr-2"/>Clinical Write-up</TabsTrigger>
+          <TabsTrigger value="vitals"><VitalsIcon className="mr-2"/>Vitals</TabsTrigger>
           <TabsTrigger value="progress"><MessageSquare className="mr-2"/>Progress Notes</TabsTrigger>
           <TabsTrigger value="meds"><Pill className="mr-2"/>Medications</TabsTrigger>
           <TabsTrigger value="orders"><ClipboardList className="mr-2"/>Orders</TabsTrigger>
@@ -311,6 +314,7 @@ export function PatientDetailsView({ patient: initialPatient }: { patient: Patie
           <Card>
             <CardHeader>
               <CardTitle>Clinical Write-up & Treatment Plan</CardTitle>
+              <CardDescription>Last updated: {patient.clinicalInfoLastUpdated ? format(new Date(patient.clinicalInfoLastUpdated), "PPpp") : 'N/A'}</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
                <form action={clinicalInfoFormAction} className="space-y-4">
@@ -330,6 +334,49 @@ export function PatientDetailsView({ patient: initialPatient }: { patient: Patie
               </form>
             </CardContent>
           </Card>
+        </TabsContent>
+         <TabsContent value="vitals">
+          <div className="space-y-6">
+            <VitalsChart vitals={patient.vitals || []} />
+            <Card>
+              <CardHeader>
+                <CardTitle>Vitals History</CardTitle>
+                <CardDescription>A complete log of all recorded vital signs for this patient.</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Timestamp</TableHead>
+                      <TableHead>Temp (°C)</TableHead>
+                      <TableHead>Heart Rate</TableHead>
+                      <TableHead>Blood Pressure</TableHead>
+                      <TableHead>Resp. Rate</TableHead>
+                      <TableHead>SpO2 (%)</TableHead>
+                      <TableHead>Recorded By</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {patient.vitals && patient.vitals.length > 0 ? patient.vitals.map(vital => (
+                      <TableRow key={vital.id}>
+                        <TableCell>{format(new Date(vital.timestamp), "PPpp")}</TableCell>
+                        <TableCell>{vital.temperature.toFixed(1)}</TableCell>
+                        <TableCell>{vital.heartRate}</TableCell>
+                        <TableCell>{vital.bloodPressure}</TableCell>
+                        <TableCell>{vital.respiratoryRate}</TableCell>
+                        <TableCell>{vital.oxygenSaturation}</TableCell>
+                        <TableCell>{getUserById(vital.recordedBy)?.name || 'Unknown'}</TableCell>
+                      </TableRow>
+                    )) : (
+                      <TableRow>
+                        <TableCell colSpan={7} className="text-center h-24">No vital signs recorded yet.</TableCell>
+                      </TableRow>
+                    )}
+                  </TableBody>
+                </Table>
+              </CardContent>
+            </Card>
+          </div>
         </TabsContent>
         <TabsContent value="progress">
           <Card>
@@ -390,6 +437,7 @@ export function PatientDetailsView({ patient: initialPatient }: { patient: Patie
                     <TableHead>Dosage</TableHead>
                     <TableHead>Frequency</TableHead>
                     <TableHead>Status</TableHead>
+                    <TableHead>Last Given</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -401,6 +449,7 @@ export function PatientDetailsView({ patient: initialPatient }: { patient: Patie
                       <TableCell>
                         <Badge variant={med.status === 'given' ? 'default' : 'secondary'}>{med.status}</Badge>
                       </TableCell>
+                       <TableCell>{med.givenAt ? format(new Date(med.givenAt), "PPpp") : 'N/A'}</TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
@@ -516,7 +565,7 @@ export function PatientDetailsView({ patient: initialPatient }: { patient: Patie
             <CardHeader>
               <CardTitle>Discharge Summary</CardTitle>
               <CardDescription>
-                Create and finalize the patient's discharge summary. This will be visible to the nursing staff.
+                Create and finalize the patient's discharge summary. Last updated: {patient.dischargeSummaryLastUpdated ? format(new Date(patient.dischargeSummaryLastUpdated), "PPpp") : 'N/A'}
               </CardDescription>
             </CardHeader>
             <CardContent>
