@@ -36,10 +36,7 @@ const navItems: Record<string, any> = {
   Admin: {
     'Management': [
       { href: '/admin/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
-      { href: '/admin/revenue', icon: DollarSign, label: 'Revenue' },
       { href: '/admin/register-patient', icon: UserPlus, label: 'Register Patient' },
-      { href: '/admin/staff', icon: Users, label: 'Staff Management' },
-      { href: '/admin/beds', icon: BedDouble, label: 'Bed Management' },
     ],
     'Wards': [
       { href: '/doctor/wards/icu', icon: HeartPulse, label: 'ICU Ward' },
