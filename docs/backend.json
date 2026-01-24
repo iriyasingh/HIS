@@ -1,0 +1,338 @@
+{
+  "entities": {
+    "PatientProfile": {
+      "title": "Patient Profile",
+      "description": "Represents a single patient's demographic, administrative, and summary medical data.",
+      "type": "object",
+      "properties": {
+        "uhid": {
+          "type": "string",
+          "description": "Unique Health Identifier for the patient."
+        },
+        "name": {
+          "type": "string",
+          "description": "Full name of the patient."
+        },
+        "dob": {
+          "type": "string",
+          "format": "date",
+          "description": "Patient's date of birth."
+        },
+        "gender": {
+          "type": "string",
+          "enum": ["Male", "Female", "Other"]
+        },
+        "contactInfo": {
+          "type": "object",
+          "properties": {
+            "phone": { "type": "string" },
+            "email": { "type": "string", "format": "email" }
+          }
+        },
+        "address": {
+          "type": "object",
+          "properties": {
+            "street": { "type": "string" },
+            "city": { "type": "string" },
+            "state": { "type": "string" },
+            "zip": { "type": "string" }
+          }
+        },
+        "idProof": {
+          "type": "object",
+          "properties": {
+            "type": { "type": "string" },
+            "number": { "type": "string" },
+            "documentUrl": { "type": "string", "format": "uri" }
+          }
+        },
+        "registrationType": {
+          "type": "string",
+          "enum": ["full", "emergency"],
+          "description": "Indicates if it's a full or temporary emergency registration."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "merged", "deceased"],
+          "description": "The current status of the patient record."
+        },
+        "masterPatientId": {
+          "type": "string",
+          "description": "If this record is part of a merge, this points to the master patient record."
+        },
+        "mergedPatientIds": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "List of patient IDs that have been merged into this master record."
+        },
+        "insuranceDetails": {
+          "type": "object",
+          "properties": {
+            "provider": { "type": "string" },
+            "policyNumber": { "type": "string" },
+            "planName": { "type": "string" }
+          }
+        }
+      },
+      "required": ["uhid", "name", "dob", "gender", "contactInfo"]
+    },
+    "PatientAuditEntry": {
+      "title": "Patient Audit Entry",
+      "description": "An entry in the audit trail for a patient record.",
+      "type": "object",
+      "properties": {
+        "timestamp": { "type": "string", "format": "date-time" },
+        "userId": { "type": "string", "description": "ID of the user who made the change." },
+        "action": { "type": "string", "enum": ["create", "update", "merge"] },
+        "changes": { "type": "object", "description": "Details of the fields that were changed." }
+      }
+    },
+    "Encounter": {
+      "title": "Patient Encounter",
+      "description": "A single clinical encounter (OPD, IPD, or ER).",
+      "type": "object",
+      "properties": {
+        "encounterId": { "type": "string" },
+        "encounterType": { "type": "string", "enum": ["OPD", "IPD", "ER"] },
+        "admitTimestamp": { "type": "string", "format": "date-time" },
+        "dischargeTimestamp": { "type": "string", "format": "date-time" },
+        "chiefComplaint": { "type": "string" },
+        "diagnosis": { "type": "string" },
+        "medicalHistory": { "type": "string" },
+        "aiClinicalAssistance": { "type": "string", "description": "Field for AI-generated suggestions or summaries."}
+      },
+      "required": ["encounterId", "encounterType", "admitTimestamp"]
+    },
+    "EncounterAuditEntry": {
+      "title": "Encounter Audit Entry",
+      "description": "An entry in the audit trail for an encounter record.",
+      "type": "object",
+      "properties": {
+        "timestamp": { "type": "string", "format": "date-time" },
+        "userId": { "type": "string" },
+        "action": { "type": "string", "enum": ["create", "update"] },
+        "changes": { "type": "object" }
+      }
+    },
+    "ProgressNote": {
+      "title": "Progress Note",
+      "description": "A clinical note added by a doctor or nurse during an encounter.",
+      "type": "object",
+      "properties": {
+        "timestamp": { "type": "string", "format": "date-time" },
+        "authorId": { "type": "string" },
+        "authorRole": { "type": "string" },
+        "note": { "type": "string" }
+      }
+    },
+    "Prescription": {
+      "title": "Medication Prescription",
+      "description": "An order for a medication.",
+      "type": "object",
+      "properties": {
+        "medicationName": { "type": "string" },
+        "dosage": { "type": "string" },
+        "frequency": { "type": "string" },
+        "duration": { "type": "string" },
+        "status": { "type": "string", "enum": ["active", "discontinued", "completed"] }
+      }
+    },
+    "MedicationAdministrationRecord": {
+      "title": "Medication Administration Record (MAR)",
+      "description": "A record of a medication dose being administered by a nurse.",
+      "type": "object",
+      "properties": {
+        "timestamp": { "type": "string", "format": "date-time" },
+        "nurseId": { "type": "string" },
+        "status": { "type": "string", "enum": ["given", "skipped", "refused"] },
+        "notes": { "type": "string" }
+      }
+    },
+    "VitalSign": {
+      "title": "Vital Signs",
+      "description": "A time-series record of a patient's vital signs.",
+      "type": "object",
+      "properties": {
+        "timestamp": { "type": "string", "format": "date-time" },
+        "temperature": { "type": "number" },
+        "heartRate": { "type": "number" },
+        "bloodPressure": { "type": "string" },
+        "respiratoryRate": { "type": "number" },
+        "oxygenSaturation": { "type": "number" },
+        "recordedBy": { "type": "string", "description": "ID of the nurse who recorded the vitals."}
+      }
+    },
+    "CarePlan": {
+      "title": "Nursing Care Plan",
+      "description": "A care plan for a patient.",
+      "type": "object",
+      "properties": {
+        "planDetails": { "type": "string" },
+        "goals": { "type": "string" },
+        "status": { "type": "string", "enum": ["active", "resolved", "cancelled"] },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "LabOrder": {
+      "title": "Lab Test Order",
+      "description": "An order for a laboratory test.",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string" },
+        "testName": { "type": "string" },
+        "status": { "type": "string", "enum": ["ordered", "sample_collected", "in_progress", "results_ready", "approved"] },
+        "orderTimestamp": { "type": "string", "format": "date-time" },
+        "sampleCollectionTimestamp": { "type": "string", "format": "date-time" },
+        "resultEntryTimestamp": { "type": "string", "format": "date-time" },
+        "approvalTimestamp": { "type": "string", "format": "date-time" },
+        "resultValue": { "type": "string" },
+        "resultUnit": { "type": "string" },
+        "isCritical": { "type": "boolean" },
+        "approvedBy": { "type": "string" },
+        "orderedBy": { "type": "string" },
+        "billingItemId": { "type": "string" }
+      }
+    },
+    "RadiologyOrder": {
+      "title": "Radiology Order",
+      "description": "An order for a radiology scan or procedure.",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string" },
+        "modality": { "type": "string" },
+        "testName": { "type": "string" },
+        "status": { "type": "string", "enum": ["ordered", "scheduled", "completed", "report_ready"] },
+        "scheduleTimestamp": { "type": "string", "format": "date-time" },
+        "reportUrl": { "type": "string", "format": "uri" },
+        "verifiedBy": { "type": "string" },
+        "verificationTimestamp": { "type": "string", "format": "date-time" }
+      }
+    },
+    "BillingItem": {
+      "title": "Billing Item",
+      "description": "A single itemized charge for billing.",
+      "type": "object",
+      "properties": {
+        "description": { "type": "string" },
+        "amount": { "type": "number" },
+        "quantity": { "type": "number" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      }
+    },
+    "ERDashboardEntry": {
+      "title": "ER Dashboard Entry",
+      "description": "A real-time entry for the live emergency room dashboard.",
+      "type": "object",
+      "properties": {
+        "patientName": { "type": "string" },
+        "uhid": { "type": "string" },
+        "triageColor": { "type": "string", "enum": ["red", "yellow", "green"] },
+        "waitingTime": { "type": "number", "description": "Waiting time in minutes" },
+        "currentStatus": { "type": "string", "enum": ["waiting", "in_consultation", "admitted", "discharged"] },
+        "location": { "type": "string", "description": "e.g., 'Bay 1', 'Resus Room'" }
+      }
+    },
+    "ShiftHandover": {
+      "title": "Shift Handover Log",
+      "description": "A log of shift handovers between nurses.",
+      "type": "object",
+      "properties": {
+        "timestamp": { "type": "string", "format": "date-time" },
+        "fromNurseId": { "type": "string" },
+        "toNurseId": { "type": "string" },
+        "ward": { "type": "string" },
+        "patientNotes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "patientId": { "type": "string" },
+              "note": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "Alert": {
+      "title": "Clinical Alert",
+      "description": "An alert for a critical event, like a critical vital sign.",
+      "type": "object",
+      "properties": {
+        "patientId": { "type": "string" },
+        "encounterId": { "type": "string" },
+        "type": { "type": "string", "enum": ["critical_vital", "critical_lab"] },
+        "description": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "status": { "type": "string", "enum": ["new", "acknowledged"] },
+        "acknowledgedBy": { "type": "string" },
+        "acknowledgedTimestamp": { "type": "string", "format": "date-time" }
+      }
+    }
+  },
+  "auth": {
+    "providers": ["email", "google.com"]
+  },
+  "firestore": {
+    "/patients/{patientId}": {
+      "schema": { "$ref": "#/entities/PatientProfile" },
+      "description": "Stores individual patient records."
+    },
+    "/patients/{patientId}/auditLog/{auditId}": {
+      "schema": { "$ref": "#/entities/PatientAuditEntry" },
+      "description": "Audit trail for changes to a patient's record."
+    },
+    "/patients/{patientId}/encounters/{encounterId}": {
+      "schema": { "$ref": "#/entities/Encounter" },
+      "description": "Stores clinical encounters for a patient."
+    },
+    "/patients/{patientId}/encounters/{encounterId}/auditLog/{auditId}": {
+      "schema": { "$ref": "#/entities/EncounterAuditEntry" },
+      "description": "Audit trail for changes to an encounter."
+    },
+    "/patients/{patientId}/encounters/{encounterId}/progressNotes/{noteId}": {
+      "schema": { "$ref": "#/entities/ProgressNote" },
+      "description": "Progress notes for a specific encounter."
+    },
+    "/patients/{patientId}/encounters/{encounterId}/prescriptions/{prescriptionId}": {
+      "schema": { "$ref": "#/entities/Prescription" },
+      "description": "Medication prescriptions for a specific encounter."
+    },
+    "/patients/{patientId}/encounters/{encounterId}/prescriptions/{prescriptionId}/administrationLog/{logId}": {
+      "schema": { "$ref": "#/entities/MedicationAdministrationRecord" },
+      "description": "MAR for a specific prescription."
+    },
+    "/patients/{patientId}/encounters/{encounterId}/vitals/{vitalId}": {
+      "schema": { "$ref": "#/entities/VitalSign" },
+      "description": "Time-series vital signs for a specific encounter."
+    },
+    "/patients/{patientId}/encounters/{encounterId}/carePlans/{planId}": {
+      "schema": { "$ref": "#/entities/CarePlan" },
+      "description": "Nursing care plans for a specific encounter."
+    },
+    "/patients/{patientId}/encounters/{encounterId}/labOrders/{orderId}": {
+      "schema": { "$ref": "#/entities/LabOrder" },
+      "description": "Lab orders for a specific encounter."
+    },
+    "/patients/{patientId}/encounters/{encounterId}/radiologyOrders/{orderId}": {
+      "schema": { "$ref": "#/entities/RadiologyOrder" },
+      "description": "Radiology orders for a specific encounter."
+    },
+    "/patients/{patientId}/encounters/{encounterId}/billingItems/{itemId}": {
+      "schema": { "$ref": "#/entities/BillingItem" },
+      "description": "Itemized billing for a specific encounter."
+    },
+    "/er_dashboard/{patientId}": {
+      "schema": { "$ref": "#/entities/ERDashboardEntry" },
+      "description": "Real-time data for the live ER dashboard."
+    },
+    "/shift_handovers/{handoverId}": {
+      "schema": { "$ref": "#/entities/ShiftHandover" },
+      "description": "Logs for nurse shift handovers."
+    },
+    "/alerts/{alertId}": {
+      "schema": { "$ref": "#/entities/Alert" },
+      "description": "System-generated clinical alerts."
+    }
+  }
+}
