@@ -10,10 +10,10 @@ interface SummaryCardsProps {
 
 export function SummaryCards({ totalPatients, admittedPatients, doctors, nurses }: SummaryCardsProps) {
   const cardData = [
-    { title: "Total Patients", value: totalPatients, icon: Users, color: "text-sky-500" },
-    { title: "Admitted Patients", value: admittedPatients, icon: BedDouble, color: "text-red-500" },
-    { title: "Doctors", value: doctors, icon: Stethoscope, color: "text-green-500" },
-    { title: "Nurses", value: nurses, icon: HeartPulse, color: "text-purple-500" },
+    { title: "Total Patients", value: totalPatients, icon: Users, color: "text-sky-500", changeText: "+3 since last week" },
+    { title: "Admitted Patients", value: admittedPatients, icon: BedDouble, color: "text-red-500", changeText: "-1 from yesterday" },
+    { title: "Doctors", value: doctors, icon: Stethoscope, color: "text-green-500", changeText: "All hands on deck" },
+    { title: "Nurses", value: nurses, icon: HeartPulse, color: "text-purple-500", changeText: "Fully staffed" },
   ];
 
   return (
@@ -26,7 +26,7 @@ export function SummaryCards({ totalPatients, admittedPatients, doctors, nurses 
           </CardHeader>
           <CardContent>
             <div className="text-3xl font-bold">{card.value}</div>
-            <p className="text-xs text-muted-foreground">Current system data</p>
+            <p className="text-xs text-muted-foreground">{card.changeText}</p>
           </CardContent>
         </Card>
       ))}

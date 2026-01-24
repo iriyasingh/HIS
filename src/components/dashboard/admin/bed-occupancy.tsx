@@ -48,7 +48,7 @@ export function BedOccupancy({ beds }: { beds: Bed[] }) {
         <div className="h-48 w-full">
           <ResponsiveContainer width="100%" height="100%">
             <PieChart>
-              <Pie data={data} cx="50%" cy="50%" outerRadius={60} fill="#8884d8" dataKey="value" labelLine={false} label={({ name, percent }) => `${(percent * 100).toFixed(0)}%`}>
+              <Pie data={data} cx="50%" cy="50%" outerRadius={60} fill="#8884d8" dataKey="value" labelLine={false}>
                 {data.map((entry, index) => (
                   <Cell key={`cell-${index}`} fill={COLORS[entry.name.toLowerCase() as keyof typeof COLORS]} />
                 ))}
@@ -68,22 +68,6 @@ export function BedOccupancy({ beds }: { beds: Bed[] }) {
                         <span className="text-muted-foreground font-medium">{stats.occupied} / {stats.total} Occupied</span>
                     </div>
                     <Progress value={(stats.occupied / stats.total) * 100} className="h-2 [&>div]:bg-destructive" />
-                     <div className="flex flex-wrap justify-start items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
-                        <div className="flex items-center gap-1.5">
-                            <span className="h-2 w-2 rounded-full bg-destructive" />
-                            <span>Occupied: {stats.occupied}</span>
-                        </div>
-                        <div className="flex items-center gap-1.5">
-                           <span className="h-2 w-2 rounded-full bg-green-500" />
-                           <span>Available: {stats.available}</span>
-                        </div>
-                        {stats.maintenance > 0 && (
-                            <div className="flex items-center gap-1.5">
-                                <span className="h-2 w-2 rounded-full bg-orange-500" />
-                                <span>Maintenance: {stats.maintenance}</span>
-                            </div>
-                        )}
-                    </div>
                 </div>
             ))}
         </div>
