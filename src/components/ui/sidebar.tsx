@@ -147,7 +147,7 @@ const Sidebar = React.forwardRef<
         <div
           ref={ref}
           className={cn(
-            "hidden md:flex flex-col h-screen border-r bg-card text-card-foreground transition-all duration-300 ease-in-out fixed left-0 top-0 z-20",
+            "hidden md:flex flex-col h-screen border-r bg-card text-card-foreground transition-all duration-300 ease-in-out sticky top-0",
             state === "expanded" ? "w-[var(--sidebar-width)]" : "w-[var(--sidebar-width-icon)]",
             className
           )}
@@ -195,8 +195,7 @@ const SidebarInset = React.forwardRef<
     <main
       ref={ref}
       className={cn(
-        "flex-1 flex flex-col min-h-screen transition-all duration-300 ease-in-out",
-        "md:ml-[var(--sidebar-width-icon)] group-data-[state=expanded]/sidebar-wrapper:md:ml-[var(--sidebar-width)]",
+        "flex-1 flex flex-col min-h-screen",
         className
       )}
       {...props}

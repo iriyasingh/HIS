@@ -22,19 +22,17 @@ export default function DashboardLayout({
 
   return (
     <SidebarProvider>
-      <div className="relative min-h-screen">
-        <Sidebar>
-          <SidebarNav user={user} />
-        </Sidebar>
-        <SidebarInset>
-          <div className="flex flex-1 flex-col">
-            <DashboardHeader user={user} />
-            <main className="flex flex-1 flex-col p-4 md:p-6 lg:p-8">
-                {children}
-            </main>
-          </div>
-        </SidebarInset>
-      </div>
+      <Sidebar>
+        <SidebarNav user={user} />
+      </Sidebar>
+      <SidebarInset>
+        <div className="flex flex-1 flex-col">
+          <DashboardHeader user={user} />
+          <main className="flex flex-1 flex-col p-4 md:p-6 lg:p-8">
+              {children}
+          </main>
+        </div>
+      </SidebarInset>
     </SidebarProvider>
   );
 }
