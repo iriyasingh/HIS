@@ -23,7 +23,7 @@ const initialState = {
 function SubmitButton() {
   const { pending } = useFormStatus();
   return (
-    <Button type="submit" disabled={pending} className="w-full">
+    <Button type="submit" disabled={pending}>
       {pending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
       Register Patient
     </Button>
@@ -134,7 +134,7 @@ export function PatientRegistrationForm({ doctors, availableBeds }: { doctors: U
           </div>
 
         </CardContent>
-        <CardFooter>
+        <CardFooter className="justify-end">
           <SubmitButton />
         </CardFooter>
       </form>

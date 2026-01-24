@@ -23,7 +23,7 @@ const initialState = {
 function SubmitButton() {
   const { pending } = useFormStatus();
   return (
-    <Button type="submit" disabled={pending} className="w-full">
+    <Button type="submit" disabled={pending}>
       {pending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
       Complete Handover
     </Button>
@@ -113,7 +113,7 @@ export function ShiftHandoverForm({ currentNurseId, nurses, patients }: { curren
             </div>
           </div>
         </CardContent>
-        <CardFooter>
+        <CardFooter className="justify-end">
           <SubmitButton />
         </CardFooter>
       </form>
