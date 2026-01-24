@@ -82,6 +82,7 @@ export interface Patient {
   admissionDate: string;
   dischargeDate?: string;
   diagnosis: string;
+  department: string;
   treatmentPlan: string;
   clinicalWriteUp: string;
   assignedDoctorId: string;

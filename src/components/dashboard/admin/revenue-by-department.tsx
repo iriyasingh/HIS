@@ -5,7 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { ChartContainer, ChartTooltipContent } from '@/components/ui/chart';
 
 interface RevenueData {
-  ward: string;
+  department: string;
   totalRevenue: number;
 }
 
@@ -35,13 +35,13 @@ export function RevenueByDepartment({ revenueData }: RevenueByDepartmentProps) {
     <Card>
       <CardHeader>
         <CardTitle>Revenue by Department</CardTitle>
-        <CardDescription>Total revenue generated from each ward.</CardDescription>
+        <CardDescription>Total revenue generated from each department.</CardDescription>
       </CardHeader>
       <CardContent>
         <ChartContainer config={chartConfig} className="h-64">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={revenueData} margin={{ top: 5, right: 20, left: -10, bottom: 5 }}>
-              <XAxis dataKey="ward" tickLine={false} axisLine={false} tickMargin={8} fontSize={12} />
+              <XAxis dataKey="department" tickLine={false} axisLine={false} tickMargin={8} fontSize={12} />
               <YAxis tickFormatter={(value) => `$${Number(value) / 1000}k`} tickLine={false} axisLine={false} fontSize={12} />
               <Tooltip
                 cursor={false}

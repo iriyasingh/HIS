@@ -1,28 +1,20 @@
 import DashboardLayout from '@/components/dashboard/layout';
-import { patients, beds } from '@/lib/data';
+import { patients } from '@/lib/data';
 import { RevenueByDepartment } from '@/components/dashboard/admin/revenue-by-department';
-import type { Bed } from '@/lib/types';
 
 export default function RevenueManagementPage() {
 
-    const revenueByWard = beds.reduce((acc, bed) => {
-        if (!acc[bed.ward]) {
-          acc[bed.ward] = 0;
+    const revenueByDepartment = patients.reduce((acc, patient) => {
+        const department = patient.department || 'Unassigned';
+        if (!acc[department]) {
+          acc[department] = 0;
         }
+        acc[department] += patient.billingSummary.total;
         return acc;
-    }, {} as Record<Bed['ward'], number>);
+    }, {} as Record<string, number>);
 
-    patients.forEach(patient => {
-        if (patient.bedId) {
-          const bed = beds.find(b => b.id === patient.bedId);
-          if (bed && revenueByWard.hasOwnProperty(bed.ward)) {
-            revenueByWard[bed.ward] += patient.billingSummary.total;
-          }
-        }
-    });
-
-    const revenueData = Object.entries(revenueByWard).map(([ward, totalRevenue]) => ({
-        ward,
+    const revenueData = Object.entries(revenueByDepartment).map(([department, totalRevenue]) => ({
+        department,
         totalRevenue,
     }));
 
