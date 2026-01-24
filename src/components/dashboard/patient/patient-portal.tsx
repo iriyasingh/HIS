@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import { useInterval } from 'react-use';
-import { useFormState, useFormStatus } from 'react-dom';
+import { useFormStatus } from 'react-dom';
 import {
   Card,
   CardContent,
@@ -79,7 +79,7 @@ function SummarizeReportButton() {
 }
 
 function ReportViewer({ report }: { report: LabReport }) {
-  const [state, formAction] = useFormState(handleSummarizeReport, reportSummaryInitialState);
+  const [state, formAction] = React.useActionState(handleSummarizeReport, reportSummaryInitialState);
 
   return (
     <Dialog>
@@ -124,7 +124,7 @@ function ReportViewer({ report }: { report: LabReport }) {
 
 export function PatientPortal({ patient: initialPatient }: { patient: Patient }) {
   const [patient, setPatient] = React.useState(initialPatient);
-  const [state, formAction] = useFormState(handleGeneratePatientSummary, patientSummaryInitialState);
+  const [state, formAction] = React.useActionState(handleGeneratePatientSummary, patientSummaryInitialState);
   const { notifications } = useNotifications();
   const doctor = getDoctorById(patient.assignedDoctorId);
   const bed = getBedById(patient.bedId || '');

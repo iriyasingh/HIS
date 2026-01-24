@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { useFormState, useFormStatus } from 'react-dom';
+import { useFormStatus } from 'react-dom';
 import {
   Card,
   CardContent,
@@ -137,8 +137,8 @@ export function PatientDetailsView({ patient: initialPatient }: { patient: Patie
   const [newRadioModality, setNewRadioModality] = React.useState<RadiologyOrder['modality'] | ''>('');
 
 
-  const [clinicalInfoState, clinicalInfoFormAction] = useFormState(handleUpdateClinicalInfoAction, { message: null, errors: null });
-  const [dischargeSummaryState, dischargeSummaryFormAction] = useFormState(handleUpdateDischargeSummary, { message: null, errors: null });
+  const [clinicalInfoState, clinicalInfoFormAction] = React.useActionState(handleUpdateClinicalInfoAction, { message: null, errors: null });
+  const [dischargeSummaryState, dischargeSummaryFormAction] = React.useActionState(handleUpdateDischargeSummary, { message: null, errors: null });
   
   React.useEffect(() => {
     if (clinicalInfoState.message === 'Clinical info updated successfully.') {

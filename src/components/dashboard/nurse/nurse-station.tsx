@@ -1,7 +1,7 @@
 
 'use client';
 import * as React from 'react';
-import { useFormState, useFormStatus } from 'react-dom';
+import { useFormStatus } from 'react-dom';
 import {
   Table,
   TableBody,
@@ -92,7 +92,7 @@ function PatientChartDialog({ patient: initialPatient }: { patient: Patient }) {
   const [isOpen, setIsOpen] = React.useState(false);
   const [nursingNote, setNursingNote] = React.useState('');
   const { toast } = useToast();
-  const [dischargeSummaryState, dischargeSummaryFormAction] = useFormState(handleUpdateDischargeSummary, { message: null, errors: null });
+  const [dischargeSummaryState, dischargeSummaryFormAction] = React.useActionState(handleUpdateDischargeSummary, { message: null, errors: null });
 
   const [temperature, setTemperature] = React.useState('');
   const [heartRate, setHeartRate] = React.useState('');

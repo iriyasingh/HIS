@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { useFormState, useFormStatus } from 'react-dom';
+import { useFormStatus } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 import { handleShiftHandover } from '@/app/actions';
@@ -31,7 +31,7 @@ function SubmitButton() {
 }
 
 export function ShiftHandoverForm({ currentNurseId, nurses, patients }: { currentNurseId: string, nurses: User[], patients: Patient[] }) {
-  const [state, formAction] = useFormState(handleShiftHandover, initialState);
+  const [state, formAction] = React.useActionState(handleShiftHandover, initialState);
   const { toast } = useToast();
   const router = useRouter();
   

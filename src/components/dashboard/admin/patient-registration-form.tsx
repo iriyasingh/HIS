@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { useFormState, useFormStatus } from 'react-dom';
+import { useFormStatus } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 import { handleRegisterPatient } from '@/app/actions';
@@ -31,7 +31,7 @@ function SubmitButton() {
 }
 
 export function PatientRegistrationForm({ doctors, availableBeds }: { doctors: User[], availableBeds: Bed[] }) {
-  const [state, formAction] = useFormState(handleRegisterPatient, initialState);
+  const [state, formAction] = React.useActionState(handleRegisterPatient, initialState);
   const { toast } = useToast();
   const router = useRouter();
 

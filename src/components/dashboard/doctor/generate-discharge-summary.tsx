@@ -1,6 +1,6 @@
 'use client';
 import React from 'react';
-import { useFormState, useFormStatus } from 'react-dom';
+import { useFormStatus } from 'react-dom';
 import { Wand2, Loader2, FileText, Download } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -29,7 +29,7 @@ function SubmitButton() {
 }
 
 export function GenerateDischargeSummary({ patient }: { patient: Patient }) {
-  const [state, formAction] = useFormState(handleGenerateSummary, initialState);
+  const [state, formAction] = React.useActionState(handleGenerateSummary, initialState);
 
   const medicationsString = patient.medications.map(m => `${m.name} ${m.dosage} ${m.frequency}`).join(', ');
 
