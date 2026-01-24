@@ -29,8 +29,7 @@ import {
 import { Badge } from '@/components/ui/badge';
 import type { Patient, ClinicalNote, Medication, User, LabReport } from '@/lib/types';
 import { getBedById, getDoctorById, getUserById, getPatientById, patients as allPatients } from '@/lib/data';
-import { FileText, Stethoscope, Beaker, Pill, MessageSquare, PlusCircle, Loader2 } from 'lucide-react';
-import { GenerateDischargeSummary } from './generate-discharge-summary';
+import { FileText, Stethoscope, Beaker, Pill, MessageSquare, PlusCircle, Loader2, Save } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { format } from 'date-fns';
 import { Label } from '@/components/ui/label';
@@ -44,7 +43,7 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { useToast } from '@/hooks/use-toast';
-import { handleUpdateClinicalInfoAction } from '@/app/actions';
+import { handleUpdateClinicalInfoAction, handleUpdateDischargeSummary } from '@/app/actions';
 
 function NoteCard({ note }: { note: ClinicalNote }) {
   const author = getUserById(note.authorId) as User;
@@ -103,6 +102,15 @@ function UpdateClinicalInfoButton() {
   );
 }
 
+function UpdateSummaryButton() {
+  const { pending } = useFormStatus();
+  return (
+    <Button type="submit" disabled={pending}>
+      {pending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
+      Save Summary
+    </Button>
+  );
+}
 
 export function PatientDetailsView({ patient: initialPatient }: { patient: Patient }) {
   const [patient, setPatient] = React.useState<Patient>(initialPatient);
@@ -117,6 +125,7 @@ export function PatientDetailsView({ patient: initialPatient }: { patient: Patie
   const [medFrequency, setMedFrequency] = React.useState('');
 
   const [clinicalInfoState, clinicalInfoFormAction] = useFormState(handleUpdateClinicalInfoAction, { message: null, errors: null });
+  const [dischargeSummaryState, dischargeSummaryFormAction] = useFormState(handleUpdateDischargeSummary, { message: null, errors: null });
   
   React.useEffect(() => {
     if (clinicalInfoState.message === 'Clinical info updated successfully.') {
@@ -129,7 +138,17 @@ export function PatientDetailsView({ patient: initialPatient }: { patient: Patie
         patientId: patient.id,
       });
     }
-  }, [clinicalInfoState, toast, addNotification, patient.name, patient.id]);
+    if (dischargeSummaryState.message === 'Discharge summary updated successfully.') {
+      toast({
+        title: "Success",
+        description: "Discharge summary has been saved.",
+      });
+      addNotification({
+        message: `Discharge summary updated for ${patient.name}`,
+        patientId: patient.id,
+      });
+    }
+  }, [clinicalInfoState, dischargeSummaryState, toast, addNotification, patient.name, patient.id]);
 
   // This effect ensures that if the parent passes a new patient prop, the state updates.
   React.useEffect(() => {
@@ -239,11 +258,11 @@ export function PatientDetailsView({ patient: initialPatient }: { patient: Patie
                 <input type="hidden" name="patientId" value={patient.id} />
                 <div className="space-y-2">
                   <Label htmlFor="clinical-writeup">Clinical Write-up</Label>
-                  <Textarea id="clinical-writeup" name="clinicalWriteUp" value={patient.clinicalWriteUp} onChange={e => setPatient({ ...patient, clinicalWriteUp: e.target.value })} rows={8} />
+                  <Textarea id="clinical-writeup" name="clinicalWriteUp" defaultValue={patient.clinicalWriteUp} onChange={e => setPatient({ ...patient, clinicalWriteUp: e.target.value })} rows={8} />
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="treatment-plan">Treatment Plan</Label>
-                  <Textarea id="treatment-plan" name="treatmentPlan" value={patient.treatmentPlan} onChange={e => setPatient({ ...patient, treatmentPlan: e.target.value })} rows={4} placeholder="Treatment Plan..."/>
+                  <Textarea id="treatment-plan" name="treatmentPlan" defaultValue={patient.treatmentPlan} onChange={e => setPatient({ ...patient, treatmentPlan: e.target.value })} rows={4} placeholder="Treatment Plan..."/>
                 </div>
                 <div className="flex items-center gap-4">
                     <UpdateClinicalInfoButton />
@@ -353,7 +372,29 @@ export function PatientDetailsView({ patient: initialPatient }: { patient: Patie
           </Card>
         </TabsContent>
         <TabsContent value="summary">
-          <GenerateDischargeSummary patient={patient} />
+           <Card>
+            <CardHeader>
+              <CardTitle>Discharge Summary</CardTitle>
+              <CardDescription>
+                Create and finalize the patient's discharge summary. This will be visible to the nursing staff.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <form action={dischargeSummaryFormAction} className="space-y-4">
+                <input type="hidden" name="patientId" value={patient.id} />
+                <Textarea
+                  name="dischargeSummary"
+                  defaultValue={patient.dischargeSummary}
+                  rows={15}
+                  placeholder="Write the discharge summary here..."
+                />
+                <div className="flex items-center gap-4">
+                  <UpdateSummaryButton />
+                  {dischargeSummaryState?.message && <p className="text-sm text-muted-foreground">{dischargeSummaryState.message}</p>}
+                </div>
+              </form>
+            </CardContent>
+          </Card>
         </TabsContent>
       </Tabs>
     </div>

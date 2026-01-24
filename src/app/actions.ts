@@ -1,79 +1,50 @@
 'use server';
 
 import {
-  generateDischargeSummary,
-  type GenerateDischargeSummaryInput,
-} from '@/ai/flows/generate-discharge-summary';
-import {
   summarizeForPatient,
   type SummarizeForPatientInput,
 } from '@/ai/flows/summarize-for-patient';
 import { z } from 'zod';
 import { patients } from '@/lib/data';
 
-const dischargeActionSchema = z.object({
+const dischargeSummarySchema = z.object({
   patientId: z.string(),
-  patientName: z.string(),
-  admissionDate: z.string(),
-  dischargeDate: z.string(),
-  diagnosis: z.string(),
-  treatmentSummary: z.string(),
-  medications: z.string(),
-  followUpInstructions: z.string(),
-  additionalNotes: z.string().optional(),
+  dischargeSummary: z.string().min(1, 'Discharge summary cannot be empty.'),
 });
 
-type DischargeState = {
+type DischargeSummaryState = {
   message?: string | null;
-  summary?: string | null;
   errors?: {
     [key: string]: string[] | undefined;
   } | null,
 }
 
-export async function handleGenerateSummary(prevState: DischargeState, formData: FormData) : Promise<DischargeState> {
-  const inputData = {
+export async function handleUpdateDischargeSummary(prevState: DischargeSummaryState, formData: FormData) : Promise<DischargeSummaryState> {
+  const validatedFields = dischargeSummarySchema.safeParse({
     patientId: formData.get('patientId'),
-    patientName: formData.get('patientName'),
-    admissionDate: formData.get('admissionDate'),
-    dischargeDate: formData.get('dischargeDate'),
-    diagnosis: formData.get('diagnosis'),
-    treatmentSummary: formData.get('treatmentSummary'),
-    medications: formData.get('medications'),
-    followUpInstructions: formData.get('followUpInstructions'),
-    additionalNotes: formData.get('additionalNotes'),
-  };
-
-  const validatedFields = dischargeActionSchema.safeParse(inputData);
+    dischargeSummary: formData.get('dischargeSummary'),
+  });
 
   if (!validatedFields.success) {
     return {
-      message: 'Invalid form data.',
+      message: 'Invalid data.',
       errors: validatedFields.error.flatten().fieldErrors,
-      summary: null,
     };
   }
-  
+
   try {
-    const result = await generateDischargeSummary(validatedFields.data as GenerateDischargeSummaryInput);
-    
-    // Find the patient in the mock data and update their summary
     const patientToUpdate = patients.find(p => p.id === validatedFields.data.patientId);
     if (patientToUpdate) {
-      patientToUpdate.dischargeSummary = result.dischargeSummary;
+      patientToUpdate.dischargeSummary = validatedFields.data.dischargeSummary;
+    } else {
+      return { message: 'Patient not found.' };
     }
-
-    return {
-      message: 'Summary generated successfully.',
-      summary: result.dischargeSummary,
-      errors: null,
-    };
+    
+    return { message: 'Discharge summary updated successfully.' };
   } catch (error) {
     console.error(error);
     return {
-      message: 'An unexpected error occurred while generating the summary.',
-      summary: null,
-      errors: null,
+      message: 'An error occurred while updating summary.',
     };
   }
 }
