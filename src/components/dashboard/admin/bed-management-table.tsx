@@ -24,12 +24,12 @@ export function BedManagementTable({ beds, highlightedBedIds }: { beds: Bed[], h
   }
 
   return (
-    <Card>
+    <Card className="flex flex-1 flex-col">
       <CardHeader>
         <CardTitle>Bed Status</CardTitle>
         <CardDescription>A list of all beds and their current status. Highlighted beds are in use by the selected department.</CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent className="flex-1">
         <Table>
           <TableHeader>
             <TableRow>

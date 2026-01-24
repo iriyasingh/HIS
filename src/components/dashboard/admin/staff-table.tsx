@@ -26,7 +26,7 @@ export function StaffTable({ staff }: { staff: User[] }) {
     );
 
   return (
-    <Card>
+    <Card className="flex flex-1 flex-col">
       <CardHeader>
         <CardTitle>All Staff</CardTitle>
         <CardDescription>
@@ -43,7 +43,7 @@ export function StaffTable({ staff }: { staff: User[] }) {
             />
         </div>
       </CardHeader>
-      <CardContent>
+      <CardContent className="flex-1">
         <Table>
           <TableHeader>
             <TableRow>

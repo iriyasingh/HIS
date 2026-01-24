@@ -87,14 +87,14 @@ const DepartmentDashboard = ({ department, patients, beds, users }: { department
 
 
     return (
-        <Tabs defaultValue="overview" className="w-full">
+        <Tabs defaultValue="overview" className="w-full flex flex-col h-full">
             <TabsList className="grid w-full grid-cols-4">
                 <TabsTrigger value="overview">Overview</TabsTrigger>
                 <TabsTrigger value="revenue">Revenue</TabsTrigger>
                 <TabsTrigger value="staff">Staff</TabsTrigger>
                 <TabsTrigger value="beds">Bed Usage</TabsTrigger>
             </TabsList>
-            <TabsContent value="overview" className="mt-4 space-y-8">
+            <TabsContent value="overview" className="mt-4 space-y-8 flex-1">
                 <SummaryCards
                     totalPatients={departmentPatients.length}
                     admittedPatients={admittedPatients.length}
@@ -110,7 +110,7 @@ const DepartmentDashboard = ({ department, patients, beds, users }: { department
                     </div>
                 </div>
             </TabsContent>
-            <TabsContent value="revenue" className="mt-4 space-y-8">
+            <TabsContent value="revenue" className="mt-4 space-y-8 flex-1">
                 <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
                     <Card>
                         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -155,14 +155,14 @@ const DepartmentDashboard = ({ department, patients, beds, users }: { department
                         </CardContent>
                     </Card>
                 </div>
-                <Card>
+                <Card className="flex-1 flex flex-col">
                     <CardHeader>
                         <CardTitle>Patient Revenue Breakdown</CardTitle>
                         <CardDescription>
                             Detailed billing summary for patients admitted in the last 6 months in the {department} department.
                         </CardDescription>
                     </CardHeader>
-                    <CardContent>
+                    <CardContent className="flex-1">
                          <Table>
                             <TableHeader>
                                 <TableRow>
@@ -197,10 +197,10 @@ const DepartmentDashboard = ({ department, patients, beds, users }: { department
                     </CardContent>
                 </Card>
             </TabsContent>
-            <TabsContent value="staff" className="mt-4">
+            <TabsContent value="staff" className="mt-4 flex flex-col flex-1">
                 <StaffTable staff={departmentStaff} />
             </TabsContent>
-            <TabsContent value="beds" className="mt-4">
+            <TabsContent value="beds" className="mt-4 flex flex-col flex-1">
                  <BedManagementTable beds={beds} highlightedBedIds={departmentBedIds} />
             </TabsContent>
         </Tabs>
@@ -224,7 +224,7 @@ export default function AdminDashboardPage() {
 
     return (
         <DashboardLayout>
-            <div className="space-y-8">
+            <div className="flex h-full flex-col gap-8">
                 <div>
                     <h1 className="font-headline text-3xl font-bold tracking-tight">Admin Dashboard</h1>
                     <p className="text-muted-foreground">
@@ -232,7 +232,7 @@ export default function AdminDashboardPage() {
                     </p>
                 </div>
                 
-                <Tabs defaultValue="consolidated" className="w-full">
+                <Tabs defaultValue="consolidated" className="flex w-full flex-1 flex-col">
                     <TabsList className="flex-wrap h-auto">
                         <TabsTrigger key="consolidated" value="consolidated">Consolidated</TabsTrigger>
                         {departments.map(dept => (
@@ -240,7 +240,7 @@ export default function AdminDashboardPage() {
                         ))}
                     </TabsList>
                     
-                     <TabsContent key="consolidated" value="consolidated" className="mt-4 space-y-8">
+                     <TabsContent key="consolidated" value="consolidated" className="mt-4 flex flex-1 flex-col gap-8">
                         <SummaryCards 
                             totalPatients={totalPatients}
                             admittedPatients={admittedPatientsCount}
@@ -259,7 +259,7 @@ export default function AdminDashboardPage() {
                     </TabsContent>
 
                     {departments.map(dept => (
-                         <TabsContent key={dept} value={dept} className="mt-4">
+                         <TabsContent key={dept} value={dept} className="mt-4 flex-1">
                              <DepartmentDashboard department={dept} patients={patients} beds={beds} users={users as User[]} />
                          </TabsContent>
                     ))}
