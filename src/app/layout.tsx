@@ -3,6 +3,7 @@ import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 import Template from './template';
 import { NotificationProvider } from '@/context/notification-provider';
+import { FirebaseClientProvider } from '@/firebase/client-provider';
 
 export const metadata: Metadata = {
   title: 'MediTrack Pro',
@@ -23,7 +24,9 @@ export default function RootLayout({
       </head>
       <body className="font-body antialiased">
         <NotificationProvider>
-          <Template>{children}</Template>
+          <FirebaseClientProvider>
+            <Template>{children}</Template>
+          </FirebaseClientProvider>
           <Toaster />
         </NotificationProvider>
       </body>
