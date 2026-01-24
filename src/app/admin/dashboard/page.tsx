@@ -11,6 +11,16 @@ import { patients, beds, users } from '@/lib/data';
 import type { User, Patient, Bed } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { DollarSign } from 'lucide-react';
 
 const DepartmentDashboard = ({ department, patients, beds, users }: { department: string, patients: Patient[], beds: Bed[], users: User[] }) => {
     const departmentPatients = patients.filter(p => p.department === department);
@@ -23,6 +33,10 @@ const DepartmentDashboard = ({ department, patients, beds, users }: { department
     const departmentBedIds = new Set(beds.filter(b => b.patientId && departmentPatientIds.has(b.patientId)).map(b => b.id));
 
     const totalRevenue = departmentPatients.reduce((acc, p) => acc + p.billingSummary.total, 0);
+    const totalPaid = departmentPatients.reduce((acc, p) => acc + p.billingSummary.paid, 0);
+    const totalDue = departmentPatients.reduce((acc, p) => acc + p.billingSummary.due, 0);
+    const averageBill = departmentPatients.length > 0 ? totalRevenue / departmentPatients.length : 0;
+
 
     const formatCurrency = (value: number) => {
         return new Intl.NumberFormat('en-US', {
@@ -86,14 +100,90 @@ const DepartmentDashboard = ({ department, patients, beds, users }: { department
                     </div>
                 </div>
             </TabsContent>
-            <TabsContent value="revenue" className="mt-4">
+            <TabsContent value="revenue" className="mt-4 space-y-8">
+                <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+                    <Card>
+                        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                            <CardTitle className="text-sm font-medium">Total Billed</CardTitle>
+                            <DollarSign className="h-4 w-4 text-muted-foreground" />
+                        </CardHeader>
+                        <CardContent>
+                            <div className="text-2xl font-bold">{formatCurrency(totalRevenue)}</div>
+                            <p className="text-xs text-muted-foreground">Across {departmentPatients.length} patients</p>
+                        </CardContent>
+                    </Card>
+                    <Card>
+                        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                            <CardTitle className="text-sm font-medium">Total Paid</CardTitle>
+                            <DollarSign className="h-4 w-4 text-muted-foreground" />
+                        </CardHeader>
+                        <CardContent>
+                            <div className="text-2xl font-bold text-green-500">{formatCurrency(totalPaid)}</div>
+                            <p className="text-xs text-muted-foreground">
+                                {totalRevenue > 0 ? ((totalPaid/totalRevenue)*100).toFixed(0) : 0}% of total billed
+                            </p>
+                        </CardContent>
+                    </Card>
+                    <Card>
+                        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                            <CardTitle className="text-sm font-medium">Total Due</CardTitle>
+                            <DollarSign className="h-4 w-4 text-muted-foreground" />
+                        </CardHeader>
+                        <CardContent>
+                            <div className="text-2xl font-bold text-destructive">{formatCurrency(totalDue)}</div>
+                            <p className="text-xs text-muted-foreground">Remaining balance</p>
+                        </CardContent>
+                    </Card>
+                    <Card>
+                        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                            <CardTitle className="text-sm font-medium">Average Bill</CardTitle>
+                            <DollarSign className="h-4 w-4 text-muted-foreground" />
+                        </CardHeader>
+                        <CardContent>
+                            <div className="text-2xl font-bold">{formatCurrency(averageBill)}</div>
+                            <p className="text-xs text-muted-foreground">per patient</p>
+                        </CardContent>
+                    </Card>
+                </div>
                 <Card>
                     <CardHeader>
-                        <CardTitle>Total Department Revenue</CardTitle>
-                        <CardDescription>The total billed amount for all patients in the {department} department.</CardDescription>
+                        <CardTitle>Patient Revenue Breakdown</CardTitle>
+                        <CardDescription>
+                            Detailed billing summary for each patient in the {department} department.
+                        </CardDescription>
                     </CardHeader>
                     <CardContent>
-                        <p className="text-4xl font-bold">{formatCurrency(totalRevenue)}</p>
+                         <Table>
+                            <TableHeader>
+                                <TableRow>
+                                    <TableHead>Patient</TableHead>
+                                    <TableHead className="text-right">Total Billed</TableHead>
+                                    <TableHead className="text-right">Paid</TableHead>
+                                    <TableHead className="text-right">Due</TableHead>
+                                </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                                {departmentPatients.map((patient) => (
+                                    <TableRow key={patient.id}>
+                                        <TableCell>
+                                            <div className="flex items-center gap-3">
+                                                <Avatar>
+                                                    <AvatarImage src={patient.avatarUrl} alt={patient.name} data-ai-hint="person face" />
+                                                    <AvatarFallback>{patient.name.charAt(0)}</AvatarFallback>
+                                                </Avatar>
+                                                <div>
+                                                    <div className="font-medium">{patient.name}</div>
+                                                    <div className="text-sm text-muted-foreground">ID: {patient.id}</div>
+                                                </div>
+                                            </div>
+                                        </TableCell>
+                                        <TableCell className="text-right font-medium">{formatCurrency(patient.billingSummary.total)}</TableCell>
+                                        <TableCell className="text-right text-green-500">{formatCurrency(patient.billingSummary.paid)}</TableCell>
+                                        <TableCell className="text-right text-destructive">{formatCurrency(patient.billingSummary.due)}</TableCell>
+                                    </TableRow>
+                                ))}
+                            </TableBody>
+                        </Table>
                     </CardContent>
                 </Card>
             </TabsContent>
