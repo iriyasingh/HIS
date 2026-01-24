@@ -6,6 +6,7 @@ import {
 } from '@/ai/flows/summarize-for-patient';
 import { z } from 'zod';
 import { patients } from '@/lib/data';
+import { revalidatePath } from 'next/cache';
 
 const dischargeSummarySchema = z.object({
   patientId: z.string(),
@@ -36,6 +37,9 @@ export async function handleUpdateDischargeSummary(prevState: DischargeSummarySt
     const patientToUpdate = patients.find(p => p.id === validatedFields.data.patientId);
     if (patientToUpdate) {
       patientToUpdate.dischargeSummary = validatedFields.data.dischargeSummary;
+      revalidatePath(`/doctor/patients/${validatedFields.data.patientId}`);
+      revalidatePath(`/patient/dashboard`);
+      revalidatePath('/nurse/dashboard/all-patients');
     } else {
       return { message: 'Patient not found.' };
     }
@@ -129,6 +133,9 @@ export async function handleUpdateClinicalInfoAction(prevState: ClinicalInfoStat
     if (masterPatientRecord) {
       masterPatientRecord.clinicalWriteUp = validatedFields.data.clinicalWriteUp;
       masterPatientRecord.treatmentPlan = validatedFields.data.treatmentPlan;
+      revalidatePath(`/doctor/patients/${validatedFields.data.patientId}`);
+      revalidatePath(`/patient/dashboard`);
+      revalidatePath(`/nurse/dashboard/all-patients`);
     } else {
        return { message: 'Patient not found.' };
     }
