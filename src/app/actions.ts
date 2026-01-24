@@ -10,6 +10,7 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import type { Patient, ShiftHandover } from '@/lib/types';
 import { generateDischargeSummary, GenerateDischargeSummaryInput } from '@/ai/flows/generate-discharge-summary';
+import { summarizeReportForPatient, type SummarizeReportInput } from '@/ai/flows/summarize-report-for-patient';
 
 const dischargeSummarySchema = z.object({
   patientId: z.string(),
@@ -154,6 +155,44 @@ export async function handleGeneratePatientSummary(prevState: PatientSummaryStat
       message: 'An error occurred while generating the summary.',
       patientSummary: null,
       errors: null,
+    };
+  }
+}
+
+const summarizeReportSchema = z.object({
+  reportUrl: z.string().url(),
+});
+
+type SummarizeReportState = {
+  message?: string | null;
+  summary?: string | null;
+  errors?: {
+    [key: string]: string[] | undefined;
+  } | null,
+}
+
+export async function handleSummarizeReport(prevState: SummarizeReportState, formData: FormData): Promise<SummarizeReportState> {
+  const validatedFields = summarizeReportSchema.safeParse({
+    reportUrl: formData.get('reportUrl'),
+  });
+
+  if (!validatedFields.success) {
+    return {
+      message: 'Invalid report URL.',
+      errors: validatedFields.error.flatten().fieldErrors,
+    };
+  }
+
+  try {
+    const result = await summarizeReportForPatient(validatedFields.data as SummarizeReportInput);
+    return {
+      message: 'Summary generated successfully.',
+      summary: result.reportSummary,
+    };
+  } catch (error) {
+    console.error(error);
+    return {
+      message: 'An error occurred while generating the summary.',
     };
   }
 }

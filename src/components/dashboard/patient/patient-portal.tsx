@@ -35,10 +35,10 @@ import type { Patient, LabReport } from '@/lib/types';
 import { getBedById, getDoctorById, getPatientById } from '@/lib/data';
 import { Stethoscope, Pill, FileText, BedDouble, DollarSign, Wand2, Loader2, Info, ClipboardList, Beaker } from 'lucide-react';
 import { useNotifications } from '@/context/notification-provider';
-import { handleGeneratePatientSummary } from '@/app/actions';
+import { handleGeneratePatientSummary, handleSummarizeReport } from '@/app/actions';
 import { format } from 'date-fns';
 
-const initialState = {
+const patientSummaryInitialState = {
   message: null,
   patientSummary: null,
   errors: null,
@@ -58,7 +58,29 @@ function PatientSummarySubmitButton() {
   );
 }
 
+const reportSummaryInitialState = {
+  message: null,
+  summary: null,
+  errors: null,
+};
+
+function SummarizeReportButton() {
+    const { pending } = useFormStatus();
+    return (
+        <Button type="submit" disabled={pending}>
+          {pending ? (
+            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+          ) : (
+            <Wand2 className="mr-2 h-4 w-4" />
+          )}
+          Summarize for me
+        </Button>
+    )
+}
+
 function ReportViewer({ report }: { report: LabReport }) {
+  const [state, formAction] = useFormState(handleSummarizeReport, reportSummaryInitialState);
+
   return (
     <Dialog>
       <DialogTrigger asChild>
@@ -74,6 +96,26 @@ function ReportViewer({ report }: { report: LabReport }) {
         <div className="mt-4 max-h-[60vh] overflow-y-auto">
           <img src={report.fileUrl} alt={`${report.type} report`} className="w-full h-auto rounded-md" data-ai-hint="medical report"/>
         </div>
+        <div className="mt-4 border-t pt-4">
+            <form action={formAction}>
+                <input type="hidden" name="reportUrl" value={report.fileUrl} />
+                <SummarizeReportButton />
+            </form>
+            {state.summary && (
+                <div className="mt-4">
+                    <h4 className="font-semibold mb-2">Report Summary</h4>
+                    <Textarea
+                        readOnly
+                        value={state.summary}
+                        className="min-h-[150px] bg-secondary/30"
+                        rows={8}
+                    />
+                </div>
+            )}
+            {state.message && !state.summary && (
+              <p className="text-sm text-destructive mt-2">{state.message}</p>
+            )}
+        </div>
       </DialogContent>
     </Dialog>
   );
@@ -82,7 +124,7 @@ function ReportViewer({ report }: { report: LabReport }) {
 
 export function PatientPortal({ patient: initialPatient }: { patient: Patient }) {
   const [patient, setPatient] = React.useState(initialPatient);
-  const [state, formAction] = useFormState(handleGeneratePatientSummary, initialState);
+  const [state, formAction] = useFormState(handleGeneratePatientSummary, patientSummaryInitialState);
   const { notifications } = useNotifications();
   const doctor = getDoctorById(patient.assignedDoctorId);
   const bed = getBedById(patient.bedId || '');
