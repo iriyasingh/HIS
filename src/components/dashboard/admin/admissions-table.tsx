@@ -27,7 +27,7 @@ export function AdmissionsTable({ patients }: { patients: Patient[] }) {
   );
 
   return (
-    <Card>
+    <Card className="flex flex-1 flex-col">
       <CardHeader>
         <CardTitle>Current Admissions</CardTitle>
         <CardDescription>
@@ -44,7 +44,7 @@ export function AdmissionsTable({ patients }: { patients: Patient[] }) {
             />
         </div>
       </CardHeader>
-      <CardContent>
+      <CardContent className="flex-1">
         <Table>
           <TableHeader>
             <TableRow>

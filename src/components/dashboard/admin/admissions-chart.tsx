@@ -28,14 +28,14 @@ export function AdmissionsChart({ data }: { data: { day: string; admissions: num
   const totalAdmissions = data.reduce((acc, curr) => acc + curr.admissions, 0);
 
   return (
-    <Card>
+    <Card className="flex flex-1 flex-col">
       <CardHeader>
         <CardTitle>Admissions This Month</CardTitle>
         <CardDescription>
           {totalAdmissions} patient admissions in the last 30 days.
         </CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent className="flex-1">
         <ChartContainer config={chartConfig}>
           <LineChart
             accessibilityLayer

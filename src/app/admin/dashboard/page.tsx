@@ -94,18 +94,18 @@ const DepartmentDashboard = ({ department, patients, beds, users }: { department
                 <TabsTrigger value="staff">Staff</TabsTrigger>
                 <TabsTrigger value="beds">Bed Usage</TabsTrigger>
             </TabsList>
-            <TabsContent value="overview" className="mt-4 space-y-8 flex-1">
+            <TabsContent value="overview" className="mt-4 flex flex-1 flex-col gap-8">
                 <SummaryCards
                     totalPatients={departmentPatients.length}
                     admittedPatients={admittedPatients.length}
                     doctors={departmentStaff.length}
                     nurses={0} // Nurse data per department is not directly available
                 />
-                 <div className="grid gap-8 lg:grid-cols-3">
-                    <div className="lg:col-span-2">
+                 <div className="grid flex-1 gap-8 lg:grid-cols-3">
+                    <div className="flex lg:col-span-2">
                         <AdmissionsTable patients={admittedPatients} />
                     </div>
-                    <div className="lg:col-span-1 grid gap-8">
+                    <div className="flex lg:col-span-1">
                        <AdmissionsChart data={dynamicAdmissionsChartData} />
                     </div>
                 </div>
