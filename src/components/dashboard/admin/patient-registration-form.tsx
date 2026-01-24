@@ -42,7 +42,7 @@ export function PatientRegistrationForm({ doctors, availableBeds }: { doctors: U
         description: state.message,
       });
       router.push(`/doctor/patients/${state.newPatientId}`);
-    } else if (state?.message && state.errors) {
+    } else if (state?.message && (state.errors || !state.success)) {
       toast({
         variant: 'destructive',
         title: 'Registration Failed',
@@ -59,6 +59,12 @@ export function PatientRegistrationForm({ doctors, availableBeds }: { doctors: U
       </CardHeader>
       <form action={formAction}>
         <CardContent className="space-y-4">
+          <div className="space-y-2">
+              <Label htmlFor="uhid">Patient ID (UHID)</Label>
+              <Input id="uhid" name="uhid" placeholder="e.g., P123456789" required />
+              {state.errors?.uhid && <p className="text-sm text-destructive">{state.errors.uhid[0]}</p>}
+          </div>
+
           <div className="grid sm:grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label htmlFor="name">Full Name</Label>

@@ -39,6 +39,7 @@ export async function handleUpdateDischargeSummary(prevState: DischargeSummarySt
     const patientToUpdate = patients.find(p => p.id === validatedFields.data.patientId);
     if (patientToUpdate) {
       patientToUpdate.dischargeSummary = validatedFields.data.dischargeSummary;
+      patientToUpdate.dischargeSummaryLastUpdated = new Date().toISOString();
       revalidatePath(`/doctor/patients/${validatedFields.data.patientId}`);
       revalidatePath(`/patient/dashboard`);
       revalidatePath('/nurse/dashboard/all-patients');
@@ -135,6 +136,7 @@ export async function handleUpdateClinicalInfoAction(prevState: ClinicalInfoStat
     if (masterPatientRecord) {
       masterPatientRecord.clinicalWriteUp = validatedFields.data.clinicalWriteUp;
       masterPatientRecord.treatmentPlan = validatedFields.data.treatmentPlan;
+      masterPatientRecord.clinicalInfoLastUpdated = new Date().toISOString();
       revalidatePath(`/doctor/patients/${validatedFields.data.patientId}`);
       revalidatePath(`/patient/dashboard`);
       revalidatePath(`/nurse/dashboard/all-patients`);
@@ -152,6 +154,7 @@ export async function handleUpdateClinicalInfoAction(prevState: ClinicalInfoStat
 }
 
 const registerPatientSchema = z.object({
+  uhid: z.string().min(1, 'Patient ID is required.'),
   name: z.string().min(1, 'Name is required.'),
   age: z.coerce.number().min(0, 'Age must be a positive number.'),
   gender: z.enum(['Male', 'Female', 'Other']),
@@ -171,6 +174,7 @@ type RegisterPatientState = {
 
 export async function handleRegisterPatient(prevState: RegisterPatientState, formData: FormData): Promise<RegisterPatientState> {
   const validatedFields = registerPatientSchema.safeParse({
+    uhid: formData.get('uhid'),
     name: formData.get('name'),
     age: formData.get('age'),
     gender: formData.get('gender'),
@@ -187,9 +191,16 @@ export async function handleRegisterPatient(prevState: RegisterPatientState, for
   }
 
   try {
-    const { name, age, gender, diagnosis, assignedDoctorId, bedId } = validatedFields.data;
+    const { uhid, name, age, gender, diagnosis, assignedDoctorId, bedId } = validatedFields.data;
 
-    const newPatientId = `patient-${Date.now()}`;
+    if (patients.some(p => p.id === uhid)) {
+      return {
+        message: 'A patient with this ID already exists.',
+        errors: { uhid: ['This Patient ID is already in use.'] }
+      }
+    }
+
+    const newPatientId = uhid;
 
     const newPatient: Patient = {
       id: newPatientId,
