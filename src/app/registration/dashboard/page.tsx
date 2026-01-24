@@ -1,3 +1,4 @@
+
 import DashboardLayout from '@/components/dashboard/layout';
 import { PatientRegistrationForm } from '@/components/dashboard/admin/patient-registration-form';
 import { users, beds, patients } from '@/lib/data';
@@ -19,16 +20,7 @@ export default function RegistrationDashboardPage() {
         </div>
         <PatientRegistrationForm doctors={doctors} availableBeds={availableBeds} />
 
-        <Card>
-            <CardHeader>
-                <CardTitle>All Patients</CardTitle>
-                <CardDescription>A list of all patients currently in the system.</CardDescription>
-            </CardHeader>
-            <CardContent>
-                <PatientListView patients={patients} />
-            </CardContent>
-        </Card>
-
+        <PatientListView patients={patients} />
       </div>
     </DashboardLayout>
   );

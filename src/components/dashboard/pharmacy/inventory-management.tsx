@@ -1,3 +1,4 @@
+
 'use client';
 import * as React from 'react';
 import {
@@ -26,6 +27,7 @@ import { cn } from "@/lib/utils";
 import { differenceInDays, format, parseISO } from 'date-fns';
 import type { PharmacyInventoryItem } from '@/lib/types';
 import { pharmacyInventory } from '@/lib/data';
+import { Search } from 'lucide-react';
 
 function AddInventoryItemDialog({ onAddItem }: { onAddItem: (item: PharmacyInventoryItem) => void }) {
     const { toast } = useToast();
@@ -96,7 +98,22 @@ function AddInventoryItemDialog({ onAddItem }: { onAddItem: (item: PharmacyInven
 
 export function InventoryManagement({ initialInventory }: { initialInventory: PharmacyInventoryItem[] }) {
   const [inventory, setInventory] = React.useState(initialInventory);
+  const [search, setSearch] = React.useState('');
+
+  const filteredInventory = React.useMemo(() => {
+    const lowercasedSearch = search.toLowerCase();
+    if (!lowercasedSearch) return inventory;
+    return inventory.filter(item => 
+        item.medicationName.toLowerCase().includes(lowercasedSearch) ||
+        item.batchNumber.toLowerCase().includes(lowercasedSearch) ||
+        item.supplier.toLowerCase().includes(lowercasedSearch)
+    );
+  }, [inventory, search]);
   
+  const sortedInventory = React.useMemo(() => {
+    return [...filteredInventory].sort((a, b) => differenceInDays(new Date(a.expiryDate), new Date()) - differenceInDays(new Date(b.expiryDate), new Date()));
+  }, [filteredInventory]);
+
   const getExpiryStatus = (expiryDate: string) => {
     const today = new Date();
     // make sure date is parsed correctly even if it's just YYYY-MM-DD
@@ -117,21 +134,29 @@ export function InventoryManagement({ initialInventory }: { initialInventory: Ph
     setInventory([...pharmacyInventory]);
   }
 
-  const sortedInventory = React.useMemo(() => {
-    return [...inventory].sort((a, b) => differenceInDays(new Date(a.expiryDate), new Date()) - differenceInDays(new Date(b.expiryDate), new Date()));
-  }, [inventory]);
-
 
   return (
     <Card>
-      <CardHeader className="flex flex-row items-center justify-between">
-        <div>
-            <CardTitle>Inventory List</CardTitle>
-            <CardDescription>
-            {inventory.length} items in stock.
-            </CardDescription>
+      <CardHeader>
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+            <div>
+                <CardTitle>Inventory List</CardTitle>
+                <CardDescription>
+                  {`Showing ${sortedInventory.length} of ${inventory.length} items.`}
+                </CardDescription>
+            </div>
+            <AddInventoryItemDialog onAddItem={handleAddItem} />
         </div>
-        <AddInventoryItemDialog onAddItem={handleAddItem} />
+        <div className="relative pt-4">
+            <Search className="absolute left-2.5 top-6.5 h-4 w-4 text-muted-foreground" />
+            <Input
+                type="search"
+                placeholder="Search by medication, batch, or supplier..."
+                className="w-full pl-8"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+            />
+        </div>
       </CardHeader>
       <CardContent>
         <Table>

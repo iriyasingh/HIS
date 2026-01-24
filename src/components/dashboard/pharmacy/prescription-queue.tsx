@@ -1,3 +1,4 @@
+
 'use client';
 import * as React from 'react';
 import {
@@ -33,6 +34,7 @@ import { useToast } from '@/hooks/use-toast';
 import type { Patient, Medication, PharmacyInventoryItem } from '@/lib/types';
 import { getDoctorById, pharmacyInventory, patients as allPatients } from '@/lib/data';
 import { useInterval } from 'react-use';
+import { Search } from 'lucide-react';
 
 interface PendingPrescription extends Medication {
   patient: { id: string; name: string; };
@@ -127,10 +129,11 @@ function DispenseDialog({ prescription, onDispense }: { prescription: PendingPre
 
 export function PrescriptionQueue({ patients }: { patients: Patient[] }) {
     const [tick, setTick] = React.useState(0);
+    const [search, setSearch] = React.useState('');
     const forceUpdate = () => setTick(t => t + 1);
 
-    const pendingPrescriptions: PendingPrescription[] = React.useMemo(() => 
-        patients.flatMap(patient => 
+    const pendingPrescriptions: PendingPrescription[] = React.useMemo(() => {
+        const allPending = patients.flatMap(patient => 
             patient.medications
                 .filter(med => med.dispenseStatus === 'pending')
                 .map(med => ({
@@ -138,8 +141,18 @@ export function PrescriptionQueue({ patients }: { patients: Patient[] }) {
                     patient: { id: patient.id, name: patient.name },
                     doctor: { name: getDoctorById(patient.assignedDoctorId)?.name || 'N/A' }
                 }))
-        )
-    , [patients, tick]);
+        );
+
+        if (!search) {
+            return allPending;
+        }
+
+        const lowercasedSearch = search.toLowerCase();
+        return allPending.filter(p => 
+            p.patient.name.toLowerCase().includes(lowercasedSearch) ||
+            p.name.toLowerCase().includes(lowercasedSearch)
+        );
+    }, [patients, tick, search]);
 
   return (
     <Card>
@@ -148,6 +161,16 @@ export function PrescriptionQueue({ patients }: { patients: Patient[] }) {
         <CardDescription>
           {pendingPrescriptions.length} prescription(s) waiting to be dispensed.
         </CardDescription>
+        <div className="relative pt-2">
+            <Search className="absolute left-2.5 top-4.5 h-4 w-4 text-muted-foreground" />
+            <Input
+                type="search"
+                placeholder="Search by patient or medication..."
+                className="w-full pl-8"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+            />
+        </div>
       </CardHeader>
       <CardContent>
         <Table>
@@ -163,7 +186,7 @@ export function PrescriptionQueue({ patients }: { patients: Patient[] }) {
           <TableBody>
             {pendingPrescriptions.length === 0 ? (
                 <TableRow>
-                    <TableCell colSpan={5} className="h-24 text-center">No pending prescriptions.</TableCell>
+                    <TableCell colSpan={5} className="h-24 text-center">No matching pending prescriptions.</TableCell>
                 </TableRow>
             ) : (
                 pendingPrescriptions.map((prescription) => (

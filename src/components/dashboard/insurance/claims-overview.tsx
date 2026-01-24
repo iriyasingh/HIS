@@ -1,3 +1,7 @@
+
+'use client';
+
+import * as React from 'react';
 import {
   Table,
   TableBody,
@@ -11,13 +15,36 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import type { Patient } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { Input } from '@/components/ui/input';
+import { Search } from 'lucide-react';
 
 export function ClaimsOverview({ patients }: { patients: Patient[] }) {
+  const [search, setSearch] = React.useState('');
+
+  const filteredPatients = patients.filter(patient =>
+    patient.name.toLowerCase().includes(search.toLowerCase()) ||
+    patient.id.toLowerCase().includes(search.toLowerCase()) ||
+    patient.insurance.provider.toLowerCase().includes(search.toLowerCase()) ||
+    patient.insurance.policyNumber.toLowerCase().includes(search.toLowerCase())
+  );
+
   return (
     <Card>
       <CardHeader>
         <CardTitle>Patient Claims</CardTitle>
-        <CardDescription>A summary of patient billing and insurance details.</CardDescription>
+        <CardDescription>
+          A summary of patient billing and insurance details. {`Showing ${filteredPatients.length} of ${patients.length}.`}
+        </CardDescription>
+        <div className="relative pt-2">
+            <Search className="absolute left-2.5 top-4.5 h-4 w-4 text-muted-foreground" />
+            <Input
+                type="search"
+                placeholder="Search by name, ID, provider, or policy..."
+                className="w-full pl-8"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+            />
+        </div>
       </CardHeader>
       <CardContent>
         <Table>
@@ -34,7 +61,7 @@ export function ClaimsOverview({ patients }: { patients: Patient[] }) {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {patients.map((patient) => (
+            {filteredPatients.map((patient) => (
               <TableRow key={patient.id}>
                 <TableCell>
                   <div className="flex items-center gap-3">

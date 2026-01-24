@@ -1,3 +1,4 @@
+
 import DashboardLayout from '@/components/dashboard/layout';
 import { PatientList } from '@/components/dashboard/doctor/patient-list';
 import { patients, users } from '@/lib/data';
@@ -12,13 +13,11 @@ export default function DoctorDashboardPage() {
   return (
     <DashboardLayout>
       <div className="space-y-8">
-        <div>
-          <h1 className="font-headline text-3xl font-bold tracking-tight">My Patients</h1>
-          <p className="text-muted-foreground">
-            Manage your assigned patients and their medical records.
-          </p>
-        </div>
-        <PatientList patients={myPatients} />
+        <PatientList 
+            patients={myPatients}
+            title="My Patients"
+            description="Manage your assigned patients and their medical records."
+        />
       </div>
     </DashboardLayout>
   );

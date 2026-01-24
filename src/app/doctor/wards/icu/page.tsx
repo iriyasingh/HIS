@@ -1,3 +1,4 @@
+
 import DashboardLayout from '@/components/dashboard/layout';
 import { PatientList } from '@/components/dashboard/doctor/patient-list';
 import { patients, beds } from '@/lib/data';
@@ -13,19 +14,17 @@ export default function IcuPatientsPage() {
   return (
     <DashboardLayout>
       <div className="space-y-8">
-        <div>
           <Button asChild variant="outline" size="sm" className="mb-4">
               <Link href="/doctor/dashboard">
               <ArrowLeft className="mr-2 h-4 w-4" />
               Back to Dashboard
               </Link>
           </Button>
-          <h1 className="font-headline text-3xl font-bold tracking-tight">ICU Patients</h1>
-          <p className="text-muted-foreground">
-              A list of all patients currently in the ICU ward.
-          </p>
-        </div>
-        <PatientList patients={wardPatients} />
+          <PatientList 
+            patients={wardPatients} 
+            title="ICU Patients"
+            description="A list of all patients currently in the ICU ward."
+          />
       </div>
     </DashboardLayout>
   );

@@ -1,3 +1,6 @@
+
+'use client';
+import * as React from 'react';
 import {
   Table,
   TableBody,
@@ -10,13 +13,35 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import type { User } from "@/lib/types";
+import { Input } from '@/components/ui/input';
+import { Search } from 'lucide-react';
 
 export function StaffTable({ staff }: { staff: User[] }) {
+    const [search, setSearch] = React.useState('');
+
+    const filteredStaff = staff.filter(user =>
+        user.name.toLowerCase().includes(search.toLowerCase()) ||
+        user.email.toLowerCase().includes(search.toLowerCase()) ||
+        user.role.toLowerCase().includes(search.toLowerCase())
+    );
+
   return (
     <Card>
       <CardHeader>
         <CardTitle>All Staff</CardTitle>
-        <CardDescription>A list of all staff members in the system.</CardDescription>
+        <CardDescription>
+            A list of all staff members in the system. {`Showing ${filteredStaff.length} of ${staff.length}.`}
+        </CardDescription>
+        <div className="relative pt-2">
+            <Search className="absolute left-2.5 top-4.5 h-4 w-4 text-muted-foreground" />
+            <Input
+                type="search"
+                placeholder="Search staff by name, email, or role..."
+                className="w-full pl-8"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+            />
+        </div>
       </CardHeader>
       <CardContent>
         <Table>
@@ -28,7 +53,7 @@ export function StaffTable({ staff }: { staff: User[] }) {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {staff.map((user) => (
+            {filteredStaff.map((user) => (
               <TableRow key={user.id}>
                 <TableCell>
                   <div className="flex items-center gap-3">

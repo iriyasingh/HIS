@@ -1,3 +1,4 @@
+
 'use client';
 import * as React from 'react';
 import { useFormState, useFormStatus } from 'react-dom';
@@ -20,7 +21,7 @@ import { format } from 'date-fns';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { useNotifications } from '@/context/notification-provider';
-import { CheckCircle, Beaker, FileText, Stethoscope, Loader2, Save, ClipboardList, HeartPulse as VitalsIcon } from 'lucide-react';
+import { CheckCircle, Beaker, FileText, Stethoscope, Loader2, Save, ClipboardList, HeartPulse as VitalsIcon, Search } from 'lucide-react';
 import { useInterval } from 'react-use';
 import { Textarea } from '@/components/ui/textarea';
 import { handleUpdateDischargeSummary } from '@/app/actions';
@@ -477,12 +478,31 @@ function PatientChartDialog({ patient: initialPatient }: { patient: Patient }) {
 }
 
 export function NurseStation({ patients }: { patients: Patient[] }) {
+  const [search, setSearch] = React.useState('');
+
+  const filteredPatients = patients.filter(patient => 
+      patient.name.toLowerCase().includes(search.toLowerCase()) ||
+      patient.id.toLowerCase().includes(search.toLowerCase()) ||
+      patient.diagnosis.toLowerCase().includes(search.toLowerCase())
+  );
 
   return (
     <Card>
       <CardHeader>
         <CardTitle>Admitted Patients</CardTitle>
-        <CardDescription>Manage medication and nursing notes.</CardDescription>
+        <CardDescription>
+          Manage medication and nursing notes. {`Showing ${filteredPatients.length} of ${patients.length} patients.`}
+        </CardDescription>
+        <div className="relative pt-2">
+            <Search className="absolute left-2.5 top-4.5 h-4 w-4 text-muted-foreground" />
+            <Input
+                type="search"
+                placeholder="Search patients..."
+                className="w-full pl-8"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+            />
+        </div>
       </CardHeader>
       <CardContent>
         <Table>
@@ -495,7 +515,7 @@ export function NurseStation({ patients }: { patients: Patient[] }) {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {patients.map((patient) => {
+            {filteredPatients.map((patient) => {
               const bed = getBedById(patient.bedId || '');
               const pendingMeds = patient.medications.filter(m => m.status === 'pending').length;
               return (
