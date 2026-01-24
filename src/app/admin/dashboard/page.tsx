@@ -21,6 +21,8 @@ import {
 } from "@/components/ui/table";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { DollarSign } from 'lucide-react';
+import { RevenueByDepartment } from '@/components/dashboard/admin/revenue-by-department';
+import { BedOccupancy } from '@/components/dashboard/admin/bed-occupancy';
 
 const DepartmentDashboard = ({ department, patients, beds, users }: { department: string, patients: Patient[], beds: Bed[], users: User[] }) => {
     const departmentPatients = patients.filter(p => p.department === department);
@@ -207,6 +209,18 @@ const DepartmentDashboard = ({ department, patients, beds, users }: { department
 
 export default function AdminDashboardPage() {
     const departments = [...new Set(patients.map(p => p.department))].filter(Boolean).sort() as string[];
+    
+    // Consolidated data
+    const totalPatients = patients.length;
+    const admittedPatientsCount = patients.filter(p => !p.dischargeDate).length;
+    const totalDoctors = users.filter(u => u.role === 'Doctor').length;
+    const totalNurses = users.filter(u => u.role === 'Nurse').length;
+
+    const revenueByDept = departments.map(dept => {
+        const deptPatients = patients.filter(p => p.department === dept);
+        const totalRevenue = deptPatients.reduce((acc, p) => acc + p.billingSummary.total, 0);
+        return { department: dept, totalRevenue };
+    });
 
     return (
         <DashboardLayout>
@@ -214,17 +228,36 @@ export default function AdminDashboardPage() {
                 <div>
                     <h1 className="font-headline text-3xl font-bold tracking-tight">Admin Dashboard</h1>
                     <p className="text-muted-foreground">
-                        A department-wise overview of Drishya360 hospital status.
+                        A consolidated and department-wise overview of Drishya360 hospital status.
                     </p>
                 </div>
                 
-                <Tabs defaultValue={departments[0]} className="w-full">
+                <Tabs defaultValue="consolidated" className="w-full">
                     <TabsList className="flex-wrap h-auto">
+                        <TabsTrigger key="consolidated" value="consolidated">Consolidated</TabsTrigger>
                         {departments.map(dept => (
                             <TabsTrigger key={dept} value={dept}>{dept}</TabsTrigger>
                         ))}
                     </TabsList>
                     
+                     <TabsContent key="consolidated" value="consolidated" className="mt-4 space-y-8">
+                        <SummaryCards 
+                            totalPatients={totalPatients}
+                            admittedPatients={admittedPatientsCount}
+                            doctors={totalDoctors}
+                            nurses={totalNurses}
+                        />
+                        <div className="grid gap-8 lg:grid-cols-3">
+                            <div className="lg:col-span-2">
+                                <RevenueByDepartment revenueData={revenueByDept} />
+                            </div>
+                            <Card className="lg:col-span-1">
+                                <BedOccupancy beds={beds} />
+                            </Card>
+                        </div>
+                        <StaffTable staff={users as User[]} />
+                    </TabsContent>
+
                     {departments.map(dept => (
                          <TabsContent key={dept} value={dept} className="mt-4">
                              <DepartmentDashboard department={dept} patients={patients} beds={beds} users={users as User[]} />
