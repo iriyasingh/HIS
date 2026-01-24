@@ -13,6 +13,7 @@ import {
   LogOut,
   Shield,
   Baby,
+  Package,
 } from 'lucide-react';
 
 import {
@@ -28,9 +29,8 @@ import {
 } from '@/components/ui/sidebar';
 import { Icons } from '@/components/icons';
 import type { User, UserRole } from '@/lib/types';
-import { cn } from '@/lib/utils';
 
-const navItems: Record<UserRole, any> = {
+const navItems: Record<string, any> = {
   Admin: {
     'Management': [
       { href: '/admin/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
@@ -79,6 +79,14 @@ const navItems: Record<UserRole, any> = {
   Insurance: [
     { href: '/insurance/dashboard', icon: Shield, label: 'Claims Overview' },
   ],
+  Pharmacy: {
+    'Workflow': [
+      { href: '/pharmacy/dashboard', icon: LayoutDashboard, label: 'Prescription Queue' },
+    ],
+    'Management': [
+      { href: '/pharmacy/inventory', icon: Package, label: 'Inventory' },
+    ]
+  }
 };
 
 export function SidebarNav({ user }: { user: User }) {

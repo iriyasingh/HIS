@@ -134,7 +134,8 @@
         "dosage": { "type": "string" },
         "frequency": { "type": "string" },
         "duration": { "type": "string" },
-        "status": { "type": "string", "enum": ["active", "discontinued", "completed"] }
+        "status": { "type": "string", "enum": ["active", "discontinued", "completed"] },
+        "dispenseStatus": { "type": "string", "enum": ["pending", "dispensed", "cancelled"], "description": "Status of the prescription from the pharmacy's perspective." }
       }
     },
     "MedicationAdministrationRecord": {
@@ -147,6 +148,19 @@
         "status": { "type": "string", "enum": ["given", "skipped", "refused"] },
         "notes": { "type": "string" }
       }
+    },
+    "DispensationRecord": {
+      "title": "Dispensation Record",
+      "description": "A record of a medication being dispensed against a prescription.",
+      "type": "object",
+      "properties": {
+        "prescriptionId": { "type": "string" },
+        "inventoryItemId": { "type": "string" },
+        "quantityDispensed": { "type": "number" },
+        "dispensedBy": { "type": "string", "description": "ID of the pharmacist who dispensed the medication." },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["prescriptionId", "inventoryItemId", "quantityDispensed", "dispensedBy", "timestamp"]
     },
     "VitalSign": {
       "title": "Vital Signs",
@@ -268,6 +282,19 @@
         "acknowledgedBy": { "type": "string" },
         "acknowledgedTimestamp": { "type": "string", "format": "date-time" }
       }
+    },
+    "PharmacyInventoryItem": {
+      "title": "Pharmacy Inventory Item",
+      "description": "Represents a specific batch of a medication in the pharmacy's inventory.",
+      "type": "object",
+      "properties": {
+          "medicationName": { "type": "string" },
+          "batchNumber": { "type": "string" },
+          "expiryDate": { "type": "string", "format": "date" },
+          "quantity": { "type": "number" },
+          "supplier": { "type": "string" }
+      },
+      "required": ["medicationName", "batchNumber", "expiryDate", "quantity"]
     }
   },
   "auth": {
@@ -302,6 +329,10 @@
       "schema": { "$ref": "#/entities/MedicationAdministrationRecord" },
       "description": "MAR for a specific prescription."
     },
+     "/patients/{patientId}/encounters/{encounterId}/prescriptions/{prescriptionId}/dispensationLog/{logId}": {
+      "schema": { "$ref": "#/entities/DispensationRecord" },
+      "description": "Log of when a prescription was dispensed by the pharmacy."
+    },
     "/patients/{patientId}/encounters/{encounterId}/vitals/{vitalId}": {
       "schema": { "$ref": "#/entities/VitalSign" },
       "description": "Time-series vital signs for a specific encounter."
@@ -333,6 +364,10 @@
     "/alerts/{alertId}": {
       "schema": { "$ref": "#/entities/Alert" },
       "description": "System-generated clinical alerts."
+    },
+    "/pharmacy_inventory/{inventoryItemId}": {
+      "schema": { "$ref": "#/entities/PharmacyInventoryItem" },
+      "description": "Stores all medication inventory items in the pharmacy."
     }
   }
 }

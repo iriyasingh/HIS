@@ -1,4 +1,4 @@
-export type UserRole = 'Admin' | 'Doctor' | 'Nurse' | 'Patient' | 'Labs' | 'Insurance';
+export type UserRole = 'Admin' | 'Doctor' | 'Nurse' | 'Patient' | 'Labs' | 'Insurance' | 'Pharmacy';
 
 export interface User {
   id: string;
@@ -23,6 +23,7 @@ export interface Medication {
   frequency: string;
   duration: string;
   status: 'given' | 'not_given' | 'pending';
+  dispenseStatus?: 'pending' | 'dispensed' | 'cancelled';
   givenAt?: string;
   notes?: string;
 }
@@ -70,4 +71,13 @@ export interface Patient {
     isVerified: boolean;
   };
   avatarUrl: string;
+}
+
+export interface PharmacyInventoryItem {
+  id: string;
+  medicationName: string;
+  batchNumber: string;
+  expiryDate: string; // YYYY-MM-DD
+  quantity: number;
+  supplier: string;
 }

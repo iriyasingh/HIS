@@ -1,4 +1,4 @@
-import type { User, Patient, Bed, UserRole } from './types';
+import type { User, Patient, Bed, UserRole, PharmacyInventoryItem } from './types';
 
 export const users: User[] = [
   { id: 'user-1', name: 'Dr. Evelyn Reed', email: 'e.reed@medtrack.pro', role: 'Doctor', avatarUrl: 'https://picsum.photos/seed/avatar1/100/100' },
@@ -12,6 +12,7 @@ export const users: User[] = [
   { id: 'user-9', name: 'Olivia Blue', email: 'o.blue@example.com', role: 'Patient', avatarUrl: 'https://picsum.photos/seed/avatar9/100/100' },
   { id: 'user-10', name: 'David Chen', email: 'd.chen@medtrack.pro', role: 'Nurse', avatarUrl: 'https://picsum.photos/seed/avatar10/100/100' },
   { id: 'user-11', name: 'Eleanor Vance', email: 'e.vance@securehealth.com', role: 'Insurance', avatarUrl: 'https://picsum.photos/seed/avatar11/100/100' },
+  { id: 'user-12', name: 'Frank Miller', email: 'f.miller@medtrack.pro', role: 'Pharmacy', avatarUrl: 'https://picsum.photos/seed/avatar12/100/100' },
 ];
 
 export const beds: Bed[] = [
@@ -42,9 +43,9 @@ export const patients: Patient[] = [
     assignedDoctorId: 'user-1',
     bedId: 'bed-101',
     medications: [
-      { id: 'med-1', name: 'Aspirin', dosage: '81mg', frequency: 'Once daily', duration: 'Ongoing', status: 'given' },
-      { id: 'med-2', name: 'Atorvastatin', dosage: '40mg', frequency: 'Once daily', duration: 'Ongoing', status: 'given' },
-      { id: 'med-10', name: 'Lisinopril', dosage: '10mg', frequency: 'Once daily', duration: 'Ongoing', status: 'pending' },
+      { id: 'med-1', name: 'Aspirin', dosage: '81mg', frequency: 'Once daily', duration: 'Ongoing', status: 'given', dispenseStatus: 'dispensed' },
+      { id: 'med-2', name: 'Atorvastatin', dosage: '40mg', frequency: 'Once daily', duration: 'Ongoing', status: 'given', dispenseStatus: 'dispensed' },
+      { id: 'med-10', name: 'Lisinopril', dosage: '10mg', frequency: 'Once daily', duration: 'Ongoing', status: 'pending', dispenseStatus: 'pending' },
     ],
     labReports: [{ id: 'lab-1', patientId: 'patient-1', type: 'Blood Test', uploadedAt: '2024-07-15', fileUrl: 'https://picsum.photos/seed/report1/600/800' }],
     notes: [
@@ -67,8 +68,8 @@ export const patients: Patient[] = [
     assignedDoctorId: 'user-6',
     bedId: 'bed-201',
     medications: [
-      { id: 'med-3', name: 'Ceftriaxone', dosage: '1g', frequency: 'IV, twice daily', duration: '7 days', status: 'given' },
-      { id: 'med-4', name: 'Paracetamol', dosage: '500mg', frequency: 'As needed for fever', duration: 'As needed', status: 'pending' },
+      { id: 'med-3', name: 'Ceftriaxone', dosage: '1g', frequency: 'IV, twice daily', duration: '7 days', status: 'given', dispenseStatus: 'dispensed' },
+      { id: 'med-4', name: 'Paracetamol', dosage: '500mg', frequency: 'As needed for fever', duration: 'As needed', status: 'pending', dispenseStatus: 'pending' },
     ],
     labReports: [{ id: 'lab-2', patientId: 'patient-2', type: 'X-Ray', uploadedAt: '2024-07-18', fileUrl: 'https://picsum.photos/seed/report2/600/800' }],
     notes: [],
@@ -89,7 +90,7 @@ export const patients: Patient[] = [
     assignedDoctorId: 'user-1',
     bedId: 'bed-202',
     medications: [
-      { id: 'med-5', name: 'Ibuprofen', dosage: '400mg', frequency: 'As needed for pain', duration: '5 days', status: 'given' },
+      { id: 'med-5', name: 'Ibuprofen', dosage: '400mg', frequency: 'As needed for pain', duration: '5 days', status: 'given', dispenseStatus: 'dispensed' },
     ],
     labReports: [{ id: 'lab-3', patientId: 'patient-3', type: 'CT Scan', uploadedAt: '2024-07-20', fileUrl: 'https://picsum.photos/seed/report3/600/800' }],
     notes: [],
@@ -109,8 +110,8 @@ export const patients: Patient[] = [
     assignedDoctorId: 'user-6',
     bedId: 'bed-301',
     medications: [
-      { id: 'med-6', name: 'Prednisone', dosage: '40mg', frequency: 'Once daily', duration: '5 days', status: 'given' },
-      { id: 'med-7', name: 'Albuterol', dosage: '2.5mg', frequency: 'Nebulizer, every 4-6 hours', duration: 'As needed', status: 'pending' },
+      { id: 'med-6', name: 'Prednisone', dosage: '40mg', frequency: 'Once daily', duration: '5 days', status: 'given', dispenseStatus: 'dispensed' },
+      { id: 'med-7', name: 'Albuterol', dosage: '2.5mg', frequency: 'Nebulizer, every 4-6 hours', duration: 'As needed', status: 'pending', dispenseStatus: 'pending' },
     ],
     labReports: [],
     notes: [],
@@ -130,8 +131,8 @@ export const patients: Patient[] = [
     assignedDoctorId: 'user-8',
     bedId: 'bed-102',
     medications: [
-      { id: 'med-8', name: 'Piperacillin/Tazobactam', dosage: '4.5g', frequency: 'IV, every 6 hours', duration: 'Ongoing', status: 'given' },
-      { id: 'med-9', name: 'Norepinephrine', dosage: '0.1 mcg/kg/min', frequency: 'Continuous IV', duration: 'Ongoing', status: 'given' },
+      { id: 'med-8', name: 'Piperacillin/Tazobactam', dosage: '4.5g', frequency: 'IV, every 6 hours', duration: 'Ongoing', status: 'given', dispenseStatus: 'dispensed' },
+      { id: 'med-9', name: 'Norepinephrine', dosage: '0.1 mcg/kg/min', frequency: 'Continuous IV', duration: 'Ongoing', status: 'given', dispenseStatus: 'dispensed' },
     ],
     labReports: [{ id: 'lab-4', patientId: 'patient-5', type: 'Blood Test', uploadedAt: '2024-07-21', fileUrl: 'https://picsum.photos/seed/report4/600/800' }],
     notes: [],
@@ -151,8 +152,8 @@ export const patients: Patient[] = [
     assignedDoctorId: 'user-1',
     bedId: 'bed-204',
     medications: [
-      { id: 'med-11', name: 'Insulin', dosage: '0.1 u/kg/hr', frequency: 'IV infusion', duration: 'Until resolved', status: 'given' },
-      { id: 'med-12', name: 'Potassium Chloride', dosage: '20 mEq/L', frequency: 'in IV fluids', duration: 'Ongoing', status: 'pending' },
+      { id: 'med-11', name: 'Insulin', dosage: '0.1 u/kg/hr', frequency: 'IV infusion', duration: 'Until resolved', status: 'given', dispenseStatus: 'dispensed' },
+      { id: 'med-12', name: 'Potassium Chloride', dosage: '20 mEq/L', frequency: 'in IV fluids', duration: 'Ongoing', status: 'pending', dispenseStatus: 'pending' },
     ],
     labReports: [],
     notes: [],
@@ -172,8 +173,8 @@ export const patients: Patient[] = [
     assignedDoctorId: 'user-6',
     bedId: 'bed-303',
     medications: [
-      { id: 'med-13', name: 'Sumatriptan', dosage: '6mg', frequency: 'Subcutaneous, as needed', duration: 'As needed', status: 'given' },
-      { id: 'med-14', name: 'Ondansetron', dosage: '4mg', frequency: 'IV, as needed for nausea', duration: 'As needed', status: 'given' },
+      { id: 'med-13', name: 'Sumatriptan', dosage: '6mg', frequency: 'Subcutaneous, as needed', duration: 'As needed', status: 'given', dispenseStatus: 'dispensed' },
+      { id: 'med-14', name: 'Ondansetron', dosage: '4mg', frequency: 'IV, as needed for nausea', duration: 'As needed', status: 'given', dispenseStatus: 'dispensed' },
     ],
     labReports: [],
     notes: [],
@@ -200,6 +201,18 @@ export const patients: Patient[] = [
     avatarUrl: 'https://picsum.photos/seed/p_avatar8/100/100',
   },
 ];
+
+export const pharmacyInventory: PharmacyInventoryItem[] = [
+  { id: 'inv-1', medicationName: 'Aspirin', batchNumber: 'A123', expiryDate: '2025-12-31', quantity: 5000, supplier: 'Bayer' },
+  { id: 'inv-2', medicationName: 'Atorvastatin', batchNumber: 'B456', expiryDate: '2026-06-30', quantity: 3000, supplier: 'Pfizer' },
+  { id: 'inv-3', medicationName: 'Lisinopril', batchNumber: 'C789', expiryDate: '2025-08-31', quantity: 4000, supplier: 'Merck' },
+  { id: 'inv-4', medicationName: 'Ceftriaxone', batchNumber: 'D101', expiryDate: '2024-10-31', quantity: 1500, supplier: 'Roche' },
+  { id: 'inv-5', medicationName: 'Paracetamol', batchNumber: 'E112', expiryDate: '2026-01-31', quantity: 10000, supplier: 'GSK' },
+  { id: 'inv-6', medicationName: 'Ibuprofen', batchNumber: 'F131', expiryDate: '2025-05-31', quantity: 8000, supplier: 'Johnson & Johnson' },
+  { id: 'inv-7', medicationName: 'Prednisone', batchNumber: 'G415', expiryDate: '2024-09-30', quantity: 2000, supplier: 'Pfizer' },
+  { id: 'inv-8', medicationName: 'Albuterol', batchNumber: 'H617', expiryDate: '2025-11-30', quantity: 2500, supplier: 'GSK' },
+];
+
 
 export const getMockUser = (role: UserRole) => users.find(u => u.role === role);
 export const getPatientById = (id: string) => patients.find(p => p.id === id);
