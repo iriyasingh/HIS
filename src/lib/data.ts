@@ -41,6 +41,7 @@ export const patients: Patient[] = [
   {
     id: 'patient-1',
     name: 'Liam Gallagher',
+    email: 'liam.g@example.com',
     age: 45,
     gender: 'Male',
     aadhaarNumber: '1234 5678 9012',

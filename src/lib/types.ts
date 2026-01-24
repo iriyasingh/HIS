@@ -76,6 +76,7 @@ export interface VitalSign {
 export interface Patient {
   id: string;
   name: string;
+  email?: string;
   age: number;
   gender: 'Male' | 'Female' | 'Other';
   aadhaarNumber?: string;

@@ -5,10 +5,10 @@ import {
   type SummarizeForPatientInput,
 } from '@/ai/flows/summarize-for-patient';
 import { z } from 'zod';
-import { patients, beds, shiftHandovers } from '@/lib/data';
+import { patients, beds, shiftHandovers, users } from '@/lib/data';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
-import type { Patient, ShiftHandover } from '@/lib/types';
+import type { Patient, ShiftHandover, User } from '@/lib/types';
 import { generateDischargeSummary, GenerateDischargeSummaryInput } from '@/ai/flows/generate-discharge-summary';
 import { summarizeReportForPatient, type SummarizeReportInput } from '@/ai/flows/summarize-report-for-patient';
 
@@ -243,7 +243,7 @@ export async function handleUpdateClinicalInfoAction(prevState: ClinicalInfoStat
       masterPatientRecord.clinicalInfoLastUpdated = new Date().toISOString();
       revalidatePath(`/doctor/patients/${validatedFields.data.patientId}`);
       revalidatePath(`/patient/dashboard`);
-      revalidatePath(`/nurse/dashboard/all-patients`);
+      revalidatePath('/nurse/dashboard/all-patients');
     } else {
        return { message: 'Patient not found.' };
     }
@@ -260,6 +260,7 @@ export async function handleUpdateClinicalInfoAction(prevState: ClinicalInfoStat
 const registerPatientSchema = z.object({
   uhid: z.string().min(1, 'Patient ID is required.'),
   name: z.string().min(1, 'Name is required.'),
+  email: z.string().email('Please enter a valid email.'),
   age: z.coerce.number().min(0, 'Age must be a positive number.'),
   gender: z.enum(['Male', 'Female', 'Other']),
   aadhaarNumber: z.string().optional(),
@@ -281,6 +282,7 @@ export async function handleRegisterPatient(prevState: RegisterPatientState, for
   const validatedFields = registerPatientSchema.safeParse({
     uhid: formData.get('uhid'),
     name: formData.get('name'),
+    email: formData.get('email'),
     age: formData.get('age'),
     gender: formData.get('gender'),
     aadhaarNumber: formData.get('aadhaarNumber'),
@@ -297,7 +299,7 @@ export async function handleRegisterPatient(prevState: RegisterPatientState, for
   }
 
   try {
-    const { uhid, name, age, gender, aadhaarNumber, diagnosis, assignedDoctorId, bedId } = validatedFields.data;
+    const { uhid, name, age, gender, aadhaarNumber, diagnosis, assignedDoctorId, bedId, email } = validatedFields.data;
 
     if (patients.some(p => p.id === uhid)) {
       return {
@@ -306,11 +308,19 @@ export async function handleRegisterPatient(prevState: RegisterPatientState, for
       }
     }
 
+    if (users.some(u => u.email.toLowerCase() === email.toLowerCase())) {
+        return {
+            message: 'This email address is already in use.',
+            errors: { email: ['This email is already associated with an account.'] }
+        }
+    }
+
     const newPatientId = uhid;
 
     const newPatient: Patient = {
       id: newPatientId,
       name,
+      email,
       age,
       gender,
       aadhaarNumber: aadhaarNumber || undefined,
@@ -334,6 +344,15 @@ export async function handleRegisterPatient(prevState: RegisterPatientState, for
 
     patients.push(newPatient);
 
+    const newPatientUser: User = {
+        id: `user-${Date.now()}`,
+        name,
+        email,
+        role: 'Patient',
+        avatarUrl: `https://picsum.photos/seed/${newPatientId}/100/100`,
+    };
+    users.push(newPatientUser);
+
     if (bedId) {
       const bed = beds.find(b => b.id === bedId);
       if (bed) {
@@ -351,6 +370,7 @@ export async function handleRegisterPatient(prevState: RegisterPatientState, for
     revalidatePath('/nurse/dashboard/all-patients');
     revalidatePath('/registration/dashboard');
     revalidatePath('/registration/beds');
+    revalidatePath('/login');
 
     return { message: 'Patient registered successfully.', success: true, errors: null, newPatientId };
   } catch (error) {

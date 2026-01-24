@@ -59,26 +59,32 @@ export function PatientRegistrationForm({ doctors, availableBeds }: { doctors: U
       </CardHeader>
       <form action={formAction}>
         <CardContent className="space-y-4">
-          <div className="space-y-2">
+          <div className="grid sm:grid-cols-2 gap-4">
+            <div className="space-y-2">
               <Label htmlFor="uhid">Patient ID (UHID)</Label>
               <Input id="uhid" name="uhid" placeholder="e.g., P123456789" required />
               {state.errors?.uhid && <p className="text-sm text-destructive">{state.errors.uhid[0]}</p>}
-          </div>
-
-          <div className="grid sm:grid-cols-2 gap-4">
-            <div className="space-y-2">
+            </div>
+             <div className="space-y-2">
               <Label htmlFor="name">Full Name</Label>
               <Input id="name" name="name" placeholder="John Doe" required />
               {state.errors?.name && <p className="text-sm text-destructive">{state.errors.name[0]}</p>}
             </div>
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="email">Login Email Address</Label>
+            <Input id="email" name="email" type="email" placeholder="patient@example.com" required />
+            {state.errors?.email && <p className="text-sm text-destructive">{state.errors.email[0]}</p>}
+             <p className="text-xs text-muted-foreground">This will be used for the patient to log into their portal.</p>
+          </div>
+
+          <div className="grid sm:grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label htmlFor="age">Age</Label>
               <Input id="age" name="age" type="number" placeholder="42" required />
               {state.errors?.age && <p className="text-sm text-destructive">{state.errors.age[0]}</p>}
             </div>
-          </div>
-          
-          <div className="grid sm:grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label htmlFor="gender">Gender</Label>
               <Select name="gender" required>
@@ -93,11 +99,12 @@ export function PatientRegistrationForm({ doctors, availableBeds }: { doctors: U
               </Select>
               {state.errors?.gender && <p className="text-sm text-destructive">{state.errors.gender[0]}</p>}
             </div>
-             <div className="space-y-2">
-              <Label htmlFor="aadhaarNumber">Aadhaar Number (Optional)</Label>
-              <Input id="aadhaarNumber" name="aadhaarNumber" placeholder="xxxx xxxx xxxx" />
-              {state.errors?.aadhaarNumber && <p className="text-sm text-destructive">{state.errors.aadhaarNumber[0]}</p>}
-            </div>
+          </div>
+          
+          <div className="space-y-2">
+            <Label htmlFor="aadhaarNumber">Aadhaar Number (Optional)</Label>
+            <Input id="aadhaarNumber" name="aadhaarNumber" placeholder="xxxx xxxx xxxx" />
+            {state.errors?.aadhaarNumber && <p className="text-sm text-destructive">{state.errors.aadhaarNumber[0]}</p>}
           </div>
           
           <div className="space-y-2">
