@@ -102,7 +102,7 @@ export function PatientPortal({ patient: initialPatient }: { patient: Patient })
 
   return (
     <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-      <Card className="lg:col-span-3">
+      <Card className="lg:col-span-3 bg-card/50">
         <CardHeader>
           <CardTitle>Welcome, {patient.name}</CardTitle>
           <CardDescription>Your current health summary.</CardDescription>
@@ -142,7 +142,7 @@ export function PatientPortal({ patient: initialPatient }: { patient: Patient })
             <Textarea
               readOnly
               value={patient.dischargeSummary}
-              className="min-h-[200px] bg-secondary whitespace-pre-wrap"
+              className="min-h-[200px] bg-secondary/30 whitespace-pre-wrap"
               rows={10}
             />
           </CardContent>
@@ -168,7 +168,7 @@ export function PatientPortal({ patient: initialPatient }: { patient: Patient })
                 <Textarea
                   readOnly
                   value={state.patientSummary}
-                  className="min-h-[150px] bg-secondary"
+                  className="min-h-[150px] bg-secondary/30"
                   rows={8}
                 />
               </div>

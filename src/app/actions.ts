@@ -9,6 +9,7 @@ import { patients, beds, shiftHandovers } from '@/lib/data';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import type { Patient, ShiftHandover } from '@/lib/types';
+import { generateDischargeSummary, GenerateDischargeSummaryInput } from '@/ai/flows/generate-discharge-summary';
 
 const dischargeSummarySchema = z.object({
   patientId: z.string(),
@@ -52,6 +53,61 @@ export async function handleUpdateDischargeSummary(prevState: DischargeSummarySt
     console.error(error);
     return {
       message: 'An error occurred while updating summary.',
+    };
+  }
+}
+
+const generateSummarySchema = z.object({
+  patientId: z.string(),
+  patientName: z.string(),
+  admissionDate: z.string(),
+  dischargeDate: z.string(),
+  diagnosis: z.string(),
+  treatmentSummary: z.string(),
+  medications: z.string(),
+  followUpInstructions: z.string().optional(),
+});
+
+type GenerateSummaryState = {
+  message?: string | null;
+  summary?: string | null;
+  errors?: {
+    [key: string]: string[] | undefined;
+  } | null,
+}
+
+export async function handleGenerateSummary(prevState: GenerateSummaryState, formData: FormData): Promise<GenerateSummaryState> {
+  const validatedFields = generateSummarySchema.safeParse({
+    patientId: formData.get('patientId'),
+    patientName: formData.get('patientName'),
+    admissionDate: formData.get('admissionDate'),
+    dischargeDate: formData.get('dischargeDate'),
+    diagnosis: formData.get('diagnosis'),
+    treatmentSummary: formData.get('treatmentSummary'),
+    medications: formData.get('medications'),
+    followUpInstructions: formData.get('followUpInstructions'),
+  });
+
+  if (!validatedFields.success) {
+    return {
+      message: 'Invalid data provided.',
+      errors: validatedFields.error.flatten().fieldErrors,
+    };
+  }
+  
+  try {
+    const result = await generateDischargeSummary(validatedFields.data as GenerateDischargeSummaryInput);
+    return {
+      message: 'Summary generated successfully.',
+      summary: result.dischargeSummary,
+      errors: null,
+    };
+  } catch (error) {
+    console.error(error);
+    return {
+      message: 'An error occurred while generating the summary.',
+      summary: null,
+      errors: null,
     };
   }
 }
@@ -221,9 +277,11 @@ export async function handleRegisterPatient(prevState: RegisterPatientState, for
       notes: [],
       labOrders: [],
       radiologyOrders: [],
+      vitals: [],
       billingSummary: { total: 0, paid: 0, due: 0 },
       insurance: { provider: 'N/A', policyNumber: 'N/A', planName: 'N/A', groupNumber: 'N/A', isVerified: false },
       avatarUrl: `https://picsum.photos/seed/${newPatientId}/100/100`,
+      department: 'General Medicine', // Default department
     };
 
     patients.push(newPatient);
