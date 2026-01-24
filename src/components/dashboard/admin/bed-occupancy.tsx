@@ -24,14 +24,18 @@ export function BedOccupancy({ beds }: { beds: Bed[] }) {
 
   const wardData = beds.reduce((acc, bed) => {
     if (!acc[bed.ward]) {
-      acc[bed.ward] = { total: 0, occupied: 0 };
+      acc[bed.ward] = { total: 0, occupied: 0, available: 0, maintenance: 0 };
     }
     acc[bed.ward].total++;
     if (bed.status === 'occupied') {
       acc[bed.ward].occupied++;
+    } else if (bed.status === 'available') {
+      acc[bed.ward].available++;
+    } else if (bed.status === 'maintenance') {
+      acc[bed.ward].maintenance++;
     }
     return acc;
-  }, {} as Record<string, { total: number, occupied: number }>);
+  }, {} as Record<string, { total: number, occupied: number, available: number, maintenance: number }>);
 
   return (
     <>
@@ -57,13 +61,25 @@ export function BedOccupancy({ beds }: { beds: Bed[] }) {
         <div className="space-y-3">
             <h4 className="font-medium text-sm">Occupancy by Ward</h4>
             {Object.entries(wardData).map(([ward, stats]) => (
-                <div key={ward}>
-                    <div className="flex justify-between text-sm mb-1">
-                        <span className="text-muted-foreground">{ward}</span>
-                        <span>{stats.occupied} / {stats.total}</span>
+                <div key={ward} className="border-t pt-3 first:border-t-0 first:pt-0">
+                    <p className="font-semibold">{ward}</p>
+                    <div className="flex justify-between text-sm text-muted-foreground">
+                        <span>Occupied Beds:</span>
+                        <span className="font-medium text-foreground">{stats.occupied}</span>
                     </div>
-                    <div className="w-full bg-secondary rounded-full h-2.5">
-                        <div className="bg-primary h-2.5 rounded-full" style={{ width: `${(stats.occupied / stats.total) * 100}%` }}></div>
+                    <div className="flex justify-between text-sm text-muted-foreground">
+                        <span>Vacant Beds:</span>
+                        <span className="font-medium text-foreground">{stats.available}</span>
+                    </div>
+                    {stats.maintenance > 0 && (
+                        <div className="flex justify-between text-sm text-muted-foreground">
+                            <span>Maintenance:</span>
+                            <span className="font-medium text-foreground">{stats.maintenance}</span>
+                        </div>
+                    )}
+                    <div className="flex justify-between text-sm font-semibold mt-1">
+                        <span>Total:</span>
+                        <span>{stats.total}</span>
                     </div>
                 </div>
             ))}
